@@ -28,35 +28,32 @@ public final class BrilliantLaunch {
 
     private BrilliantLaunch() {}
 
-    private static final String[][] CONTROL_LABELS = {
-            {"Jump", "跳躍", "跳跃"},
-            {"Offhand", "副手", "副手"},
-            {"Menu", "選單", "菜单"},
-            {"Crouch", "潛行", "潜行"},
-            {"Right\\nClick", "右鍵", "右键"},
-            {"Middle\\nClick", "中鍵", "中键"},
-            {"Inventory", "物品欄", "物品栏"},
-            {"Sprint", "疾跑", "疾跑"},
-            {"Hide\\nControls", "隱藏\\n按鍵", "隐藏\\n按键"},
-            {"Pause", "暫停", "暂停"},
-            {"Exit\\nMenu", "離開\\n選單", "退出\\n菜单"},
-            {"Third\\nPerson", "第三\\n人稱", "第三\\n人称"},
-            {"Debug\\nMenu", "除錯\\n畫面", "调试\\n界面"},
-            {"Mouse\\nToggle", "切換\\n滑鼠", "切换\\n鼠标"},
-            {"Chat", "聊天", "聊天"},
-            {"Keyboard", "鍵盤", "键盘"},
-            {"HUD\\nToggle", "切換\\n介面", "切换\\n界面"},
-            {"Drop\\nItem", "丟棄\\n物品", "丢弃\\n物品"},
-            {"Player\\nList", "玩家\\n列表", "玩家\\n列表"},
-            {"More", "更多", "更多"},
-            {"Actions", "快捷動作", "快捷动作"},
-    };
+    private static final com.google.gson.Gson JSON = new com.google.gson.GsonBuilder().disableHtmlEscaping().create();
+
+    private static final class MobileData {
+        int[][] memoryTiers = new int[0][];
+        String[][] controlLabels = new String[0][];
+    }
+
+    private static MobileData mobileData(String json) {
+        try {
+            MobileData data = JSON.fromJson(json, MobileData.class);
+            if (data != null && data.memoryTiers != null && data.controlLabels != null) return data;
+        } catch (RuntimeException ignored) {
+        }
+        return new MobileData();
+    }
+
+    private static int memoryFor(int deviceRam, int[][] tiers) {
+        for (int[] tier : tiers) if (tier.length == 2 && deviceRam >= tier[0]) return tier[1];
+        return 0;
+    }
 
     public static void launch(Activity activity, String versionId, String gameDir, String username, String uuid,
-                              String accessToken, String xuid, int memoryMb, String language, String jvmArgs, String join, Callback callback) {
+                              String accessToken, String xuid, int memoryMb, String language, String jvmArgs, String join, String controls, String mobile, Callback callback) {
         new Thread(() -> {
             try {
-                prepare(activity, versionId, gameDir, username, uuid, accessToken, xuid, memoryMb, language, jvmArgs);
+                prepare(activity, versionId, gameDir, username, uuid, accessToken, xuid, memoryMb, language, jvmArgs, controls, mobileData(mobile));
                 new MinecraftDownloader().start(activity, null, versionId, new AsyncMinecraftDownloader.DoneListener() {
                     @Override
                     public void onDownloadDone() {
@@ -100,12 +97,12 @@ public final class BrilliantLaunch {
     }
 
     private static void prepare(Activity activity, String versionId, String gameDir, String username, String uuid,
-                                String accessToken, String xuid, int memoryMb, String language, String jvmArgs) throws Exception {
+                                String accessToken, String xuid, int memoryMb, String language, String jvmArgs, String controls, MobileData mobile) throws Exception {
         if (!Tools.checkStorageRoot(activity)) throw new IllegalStateException("Game storage is not writable");
         Tools.initStorageConstants(activity);
         LauncherPreferences.loadPreferences(activity);
         AsyncAssetManager.unpackComponentsNow(activity);
-        writeControls(activity, language);
+        writeControls(language, controls, mobile.controlLabels);
         Tools.copyAssetFile(activity, "resolv.conf", Tools.DIR_DATA, false);
 
         MinecraftAccount account = new MinecraftAccount();
@@ -131,7 +128,7 @@ public final class BrilliantLaunch {
                 .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, PROFILE_KEY)
                 .putBoolean("force_english", "en".equals(language));
         int deviceRam = Tools.getTotalDeviceMemory(activity);
-        int allocation = memoryMb > 0 ? memoryMb : deviceRam >= 7000 ? 3072 : deviceRam >= 5500 ? 2560 : 0;
+        int allocation = memoryMb > 0 ? memoryMb : memoryFor(deviceRam, mobile.memoryTiers);
         if (allocation > 0 && (memoryMb > 0 || !LauncherPreferences.DEFAULT_PREF.contains("allocation"))) {
             prefs.putInt("allocation", allocation);
             LauncherPreferences.PREF_RAM_ALLOCATION = allocation;
@@ -144,16 +141,15 @@ public final class BrilliantLaunch {
         if (!NewJREUtil.installNewJreIfNeeded(activity, info)) throw new IllegalStateException("Java runtime install failed");
     }
 
-    private static void writeControls(Activity activity, String language) throws Exception {
-        String original;
-        try (java.io.InputStream in = activity.getAssets().open("brilliant_controls.json")) {
-            original = Tools.read(in);
-        }
+    private static void writeControls(String language, String controls, String[][] labels) throws Exception {
+        if (controls == null || !controls.contains("mControlDataList")) return;
+        String original = controls;
         String[] variants = new String[3];
         for (int column = 0; column < 3; column++) {
             String json = original;
-            for (String[] label : CONTROL_LABELS) {
-                json = json.replace("\"name\":\"" + label[0] + "\"", "\"name\":\"" + label[column] + "\"");
+            for (String[] label : labels) {
+                if (label.length < 3) continue;
+                json = json.replace("\"name\":" + JSON.toJson(label[0]), "\"name\":" + JSON.toJson(label[column]));
             }
             variants[column] = json;
         }
@@ -170,11 +166,15 @@ public final class BrilliantLaunch {
             LauncherPreferences.DEFAULT_PREF.edit().putString("defaultCtrl", target.getAbsolutePath()).commit();
             LauncherPreferences.PREF_DEFAULTCTRL_PATH = target.getAbsolutePath();
         }
+        java.io.File base = new java.io.File(Tools.CTRLMAP_PATH, CONTROLS + ".base");
         if (target.exists()) {
             String current = Tools.read(target);
-            if (current.contains("mControlDataList") && !java.util.Arrays.asList(variants).contains(current)) return;
+            boolean untouched = java.util.Arrays.asList(variants).contains(current) || (base.isFile() && Tools.read(base).equals(current));
+            if (current.contains("mControlDataList") && !untouched) return;
         }
-        Tools.write(target.getAbsolutePath(), variants["zh-CN".equals(language) ? 2 : "en".equals(language) ? 0 : 1]);
+        String written = variants["zh-CN".equals(language) ? 2 : "en".equals(language) ? 0 : 1];
+        Tools.write(target.getAbsolutePath(), written);
+        Tools.write(base.getAbsolutePath(), written);
     }
 
     private static JMinecraftVersionList.Version readVersion(String id) throws Exception {
