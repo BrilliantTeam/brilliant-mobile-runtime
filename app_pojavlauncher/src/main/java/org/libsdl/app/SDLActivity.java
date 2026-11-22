@@ -1520,8 +1520,7 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
             mTextEdit.setVisibility(View.VISIBLE);
             mTextEdit.requestFocus();
 
-            if (!net.kdt.pojavlaunch.prefs.LauncherPreferences.PREF_AUTO_KEYBOARD
-                    && android.os.SystemClock.uptimeMillis() - net.kdt.pojavlaunch.customcontrols.buttons.ControlButton.lastTypingKey > 1500) return;
+            if (!net.kdt.pojavlaunch.customcontrols.keyboard.TouchCharInput.autoShowAllowed()) return;
 
             InputMethodManager imm = (InputMethodManager) getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
             imm.showSoftInput(mTextEdit, 0);

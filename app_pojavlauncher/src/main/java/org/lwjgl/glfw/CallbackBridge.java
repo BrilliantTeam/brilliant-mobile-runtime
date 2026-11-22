@@ -279,8 +279,8 @@ public class CallbackBridge {
                     net.kdt.pojavlaunch.Tools.runOnUiThread(() -> {
                         net.kdt.pojavlaunch.customcontrols.keyboard.TouchCharInput input = net.kdt.pojavlaunch.MainActivity.touchCharInput;
                         if (input == null) return;
-                        if (show) input.enable();
-                        else input.disable();
+                        if (!show) input.disable();
+                        else if (net.kdt.pojavlaunch.customcontrols.keyboard.TouchCharInput.autoShowAllowed()) input.enable();
                     });
                     return true;
                 }

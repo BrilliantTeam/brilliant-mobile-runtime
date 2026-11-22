@@ -61,6 +61,11 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
     }
 
 
+    public static boolean autoShowAllowed() {
+        return net.kdt.pojavlaunch.prefs.LauncherPreferences.PREF_AUTO_KEYBOARD
+                || android.os.SystemClock.uptimeMillis() - net.kdt.pojavlaunch.customcontrols.buttons.ControlButton.lastTypingKey < 1500;
+    }
+
     /**
      * Toggle on and off the soft keyboard, depending of the state
      */
