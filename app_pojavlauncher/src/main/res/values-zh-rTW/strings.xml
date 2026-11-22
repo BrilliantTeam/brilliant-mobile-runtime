@@ -10,16 +10,16 @@
     <!-- Hint -->
     <string name="hint_control_mapping">"點按頂部中央齒輪以打開上下文菜單⚙\n點擊按鈕進行自訂：編輯、調整大小、刪除或更改其按鍵綁定。"</string>
     <!-- Warnings -->
-    <string name="warning_remove_account">此帳號將被移除！</string>
+    <string name="warning_remove_account">這個帳號會被移除</string>
     <!-- AlertDialog title -->
     <string name="alerttitle_installmod">選擇模組安裝器</string>
     <!-- Error messages -->
     <string name="error_fatal">Amethyst 意外崩潰</string>
-    <string name="error_no_version">無可用版本！</string>
+    <string name="error_no_version">沒有可用的版本</string>
     <string name="error_show_more">顯示詳情</string>
     <string name="error_show_less">隱藏詳情</string>
     <!-- Toast messages -->
-    <string name="toast_permission_denied">請授予存儲讀寫權限！</string>
+    <string name="toast_permission_denied">請允許存取裝置儲存空間</string>
     <string name="toast_optifine_success">安裝成功</string>
     <!--
     <string name="toast_3">Exit</string>
@@ -77,10 +77,10 @@
     <string name="global_default">預設</string>
     <string name="global_off">關</string>
     <!-- MainActivity: strings -->
-    <string name="mcn_exit_title">應用/遊戲以代碼 %d 退出，請查看記錄檔 lastestlog.txt 以瞭解詳情。</string>
+    <string name="mcn_exit_title">遊戲以代碼 %d 結束，詳細原因請查看記錄檔。</string>
     <string name="mcn_signal_title">應用/遊戲以致命信息 %d 中止，請查看記錄檔 latestlog.txt 以瞭解詳情。</string>
     <string name="mcn_exit_confirm">您確定要強制關閉？</string>
-    <string name="mcn_check_fail_vulkan_support">此裝置不支援 ZInk（Vulkan）渲染器！</string>
+    <string name="mcn_check_fail_vulkan_support">這支手機不支援 Zink（Vulkan）繪圖</string>
     <!-- MainActivity: Control buttons -->
     <string name="control_chat">聊天</string>
     <string name="control_debug">除錯</string>
@@ -150,8 +150,8 @@
     <string name="customctrl_swipeable">滑動點擊</string>
     <string name="customctrl_forward_lock">前進鎖定</string>
     <string name="customctrl_absolute_tracking">絕對手指追蹤</string>
-    <string name="memory_warning_msg">當前空閒 RAM（%d）低於分配值（%d），存在崩潰風險！若崩潰請調整 RAM 分配。</string>
-    <string name="address_memory_warning_msg">當前可用 RAM（%d）低於分配值（%d）大概率會導致遊戲崩潰！若崩潰請調整 RAM 分配。</string>
+    <string name="memory_warning_msg">目前可用的記憶體（%d MB）比遊戲分配的（%d MB）少，遊戲可能會當機。請先關閉其他 App。</string>
+    <string name="address_memory_warning_msg">目前可用的記憶體（%d MB）比遊戲分配的（%d MB）少，遊戲很可能會當機。請先關閉其他 App。</string>
     <string name="mcl_memory_allocation">記憶體分配</string>
     <string name="mcl_memory_allocation_subtitle">控制分配給 Minecraft 的記憶體。</string>
     <string name="multirt_runtime_corrupt">Java 執行環境損壞</string>
@@ -176,7 +176,7 @@
     <string name="preference_control_title">自訂控制鍵</string>
     <string name="preference_control_description">手勢、按鈕與縮放</string>
     <string name="preference_java_title">Java 調整</string>
-    <string name="preference_java_description">Java 執行環境、JVM 引數、RAM 分配量與沙盒</string>
+    <string name="preference_java_description">Java 執行環境、JVM 參數、記憶體分配與沙盒</string>
     <string name="preference_misc_title">其他設定</string>
     <string name="preference_misc_description">版本清單和依賴庫檢查</string>
     <string name="preference_experimental_description">請謹慎使用此處不受支援的內容</string>
@@ -214,7 +214,7 @@
     <string name="default_control">預設控制鍵位</string>
     <string name="progresslayout_tasks_in_progress">正在進行 %d 項任務</string>
     <string name="notification_terminate">終止</string>
-    <string name="notification_game_runs">遊戲正在執行！</string>
+    <string name="notification_game_runs">遊戲執行中</string>
     <string name="folder_dialog_create">建立</string>
     <string name="folder_dialog_insert_name">輸入資料夾名稱</string>
     <string name="folder_fragment_create">建立資料夾</string>
@@ -223,8 +223,8 @@
     <string name="main_add_account">新增帳戶</string>
     <string name="tasks_ongoing">任務進行中，請稍候</string>
     <string name="no_saved_accounts">沒有已保存的帳號</string>
-    <string name="mc_download_failed">Minecraft 下載失敗！
-可能是由於：網路異常、檔案放置錯誤、試圖透過離線帳號下載等。</string>
+    <string name="mc_download_failed">Minecraft 下載失敗。
+常見原因：網路不穩、檔案位置錯誤，或使用離線帳號下載。</string>
     <string name="xerr_unknown">未知 Xbox Live API 錯誤 %d</string>
     <string name="xerr_no_account">您似乎沒有 Xbox Live 帳號，請在 https://minecraft.net/ 上登錄一次，然後重試。</string>
     <string name="xerr_adult_verification">需要成年人驗證你的帳號。</string>
@@ -235,11 +235,11 @@
     <string name="preference_enable_gyro_description">啟動此功能將允許您轉動手機以控制遊戲視角。</string>
     <string name="preference_gyro_sensitivity_title">陀螺儀控制靈敏度</string>
     <string name="preference_gyro_sensitivity_description">調整陀螺儀控制的靈敏度。</string>
-    <string name="toast_turn_on_gyro">需要先啟用陀螺儀控制才能使用！</string>
+    <string name="toast_turn_on_gyro">請先開啟陀螺儀控制</string>
     <string name="preference_gyro_sample_rate_title">陀螺儀取樣率</string>
     <string name="preference_gyro_sample_rate_description">如果你在陀螺儀控制上遇到效能問題，請增加此值。</string>
     <string name="microsoft_login_retry_later">您的操作過於頻繁，請稍後重試。</string>
-    <string name="storage_required">PojavLauncher 需要連接外部存儲，請重新連接並重啟應用。</string>
+    <string name="storage_required">需要存取外部儲存空間，請重新連接後再開啟 App。</string>
     <string name="mcl_setting_title_buttonallcaps">在按鈕標籤中僅使用大寫字母</string>
     <string name="mcl_setting_subtitle_buttonallcaps">如果您想在按鍵中顯示小寫字母，請關閉此設定。</string>
     <string name="create_profile">創建新的檔案</string>
@@ -263,14 +263,14 @@
     <string name="version_select_hint">選擇版本</string>
     <string name="forge_dl_progress">正在下載 %s 的安裝程式</string>
     <string name="forge_dl_searching">正在搜尋 Forge 版本號</string>
-    <string name="modloader_dl_failed_to_load_list">版本清單載入失敗！</string>
+    <string name="modloader_dl_failed_to_load_list">版本清單載入失敗</string>
     <string name="forge_dl_no_installer">抱歉，此版本的 Forge 沒有安裝程式，尚不支援。</string>
     <string name="forge_dl_select_version">選擇 Forge 版本</string>
     <string name="fabric_dl_progress">正在下載 %s 載入器後設資料</string>
     <string name="fabric_dl_loader_version">%s 載入器版本</string>
     <string name="fabric_dl_game_version">Minecraft 版本</string>
     <string name="fabric_dl_install">安裝</string>
-    <string name="fabric_dl_cant_read_meta">讀取 %s 載入器後設資料失敗！請稍後重試。</string>
+    <string name="fabric_dl_cant_read_meta">讀取 %s 載入器資訊失敗，請稍後再試。</string>
     <string name="modloader_dl_install_fabric">建立 Fabric 設定檔</string>
     <string name="modloader_dl_install_quilt">建立 Quilt 設定檔</string>
     <string name="modloader_dl_install_forge">建立 Forge 設定檔</string>
@@ -316,7 +316,7 @@
     <string name="preference_verify_manifest_title">驗證遊戲版本清單</string>
     <string name="preference_verify_manifest_description">啟用後，啟動器會把游戲版本清單連同依賴庫一並檢查。</string>
     <string name="notif_download_finished">游戲已准備就緒</string>
-    <string name="notif_download_finished_desc">點擊此處啟動！</string>
+    <string name="notif_download_finished_desc">點這裡開始遊戲</string>
     <string name="preference_category_gestures">手勢操作</string>
     <string name="preference_category_buttons">按鈕</string>
     <string name="preference_category_experimental_settings">實驗性補丁</string>
@@ -369,7 +369,7 @@
     <string name="controller_dpad_right">方向鍵右</string>
     <string name="controller_remapper_exit_part1">按住</string>
     <string name="controller_remapper_exit_part2">以退出</string>
-    <string name="controller_remapper_operating_mode">當前模式</string>
+    <string name="controller_remapper_operating_mode">目前模式</string>
     <string name="customctrl_visibility_title">可見性</string>
     <string name="customctrl_visibility_ingame">遊戲內</string>
     <string name="customctrl_visibility_in_menus">選單內</string>
