@@ -22,6 +22,7 @@
     <string name="brilliant_open_folder_hint">找不到可以開啟資料夾的 App。請打開系統的「檔案」App，在側邊選單找到「輝煌啟動器」。</string>
     <string name="brilliant_close">關閉</string>
     <string name="brilliant_back">返回</string>
+    <string name="brilliant_auto_keyboard">輸入框出現時自動跳出鍵盤</string>
     <string-array name="brilliant_key_words">
         <item>無</item>
         <item>返回鍵（Esc）</item>

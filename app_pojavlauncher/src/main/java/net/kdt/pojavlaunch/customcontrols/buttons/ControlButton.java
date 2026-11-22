@@ -255,9 +255,12 @@ public class ControlButton extends TextView implements ControlInterface {
         return false;
     }
 
+    public static long lastTypingKey;
+
     public void sendKeyPresses(boolean isDown){
         setActivated(isDown);
         for(int keycode : mProperties.keycodes){
+            if(isDown && (keycode == net.kdt.pojavlaunch.LwjglGlfwKeycode.GLFW_KEY_T || keycode == net.kdt.pojavlaunch.LwjglGlfwKeycode.GLFW_KEY_SLASH)) lastTypingKey = android.os.SystemClock.uptimeMillis();
             if(keycode >= GLFW_KEY_UNKNOWN){
                 sendKeyPress(keycode, EfficientAndroidLWJGLKeycode.getLwjglChar(keycode), CallbackBridge.getCurrentMods(), isDown);
                 CallbackBridge.setModifiers(keycode, isDown);

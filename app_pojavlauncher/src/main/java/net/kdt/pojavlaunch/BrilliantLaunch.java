@@ -177,6 +177,91 @@ public final class BrilliantLaunch {
         Tools.write(base.getAbsolutePath(), written);
     }
 
+    private static final String[] SETTING_KEYS = {
+            "buttonscale", "mousescale", "mousespeed", "timeLongPressTrigger", "disableGestures", "disableDoubleTap",
+            "resolutionRatio", "enableGyro", "gyroSensitivity", "gyroSampleRate", "gyroSmoothing", "gyroInvertX", "gyroInvertY",
+            "always_grab_mouse", "keyboardPanning", "autoKeyboard", "gamepad_deadzone_scale", "ignoreNotch", "buttonAllCaps",
+    };
+    private static final long CONTROL_FILE_MAX = 1 << 20;
+
+    private static android.content.SharedPreferences gamePrefs(android.content.Context ctx) {
+        return ctx.getSharedPreferences(ctx.getPackageName() + "_preferences", android.content.Context.MODE_MULTI_PROCESS);
+    }
+
+    private static boolean controlName(String name) {
+        return name != null && name.matches("[\\w .()\\-]{1,80}\\.json") && !name.equals(CONTROLS) && !name.startsWith("brilliant-v");
+    }
+
+    public static String exportSettings(android.content.Context ctx) throws Exception {
+        Tools.initStorageConstants(ctx);
+        java.util.Map<String, ?> all = gamePrefs(ctx).getAll();
+        com.google.gson.JsonObject prefs = new com.google.gson.JsonObject();
+        for (String key : SETTING_KEYS) {
+            Object value = all.get(key);
+            com.google.gson.JsonArray typed = new com.google.gson.JsonArray();
+            if (value instanceof Boolean) { typed.add("bool"); typed.add((Boolean) value); }
+            else if (value instanceof Integer) { typed.add("int"); typed.add((Integer) value); }
+            else if (value instanceof Long) { typed.add("long"); typed.add((Long) value); }
+            else if (value instanceof Float) { typed.add("float"); typed.add((Float) value); }
+            else if (value instanceof String) { typed.add("string"); typed.add((String) value); }
+            else continue;
+            prefs.add(key, typed);
+        }
+        com.google.gson.JsonObject controls = new com.google.gson.JsonObject();
+        java.io.File[] files = new java.io.File(Tools.CTRLMAP_PATH).listFiles();
+        if (files != null) {
+            for (java.io.File file : files) {
+                if (file.isFile() && controlName(file.getName()) && file.length() <= CONTROL_FILE_MAX) controls.addProperty(file.getName(), Tools.read(file));
+            }
+        }
+        com.google.gson.JsonObject out = new com.google.gson.JsonObject();
+        out.add("prefs", prefs);
+        out.add("controls", controls);
+        String chosen = new java.io.File(all.get("defaultCtrl") instanceof String ? (String) all.get("defaultCtrl") : "").getName();
+        if (controls.has(chosen)) out.addProperty("defaultControls", chosen);
+        return JSON.toJson(out);
+    }
+
+    public static int importSettings(android.content.Context ctx, String json) throws Exception {
+        Tools.initStorageConstants(ctx);
+        com.google.gson.JsonObject in = JSON.fromJson(json, com.google.gson.JsonObject.class);
+        android.content.SharedPreferences.Editor editor = gamePrefs(ctx).edit();
+        java.util.List<String> keys = java.util.Arrays.asList(SETTING_KEYS);
+        int applied = 0;
+        com.google.gson.JsonObject prefs = in.has("prefs") && in.get("prefs").isJsonObject() ? in.getAsJsonObject("prefs") : new com.google.gson.JsonObject();
+        for (java.util.Map.Entry<String, com.google.gson.JsonElement> entry : prefs.entrySet()) {
+            if (!keys.contains(entry.getKey()) || !entry.getValue().isJsonArray() || entry.getValue().getAsJsonArray().size() != 2) continue;
+            com.google.gson.JsonArray typed = entry.getValue().getAsJsonArray();
+            com.google.gson.JsonElement value = typed.get(1);
+            try {
+                switch (typed.get(0).getAsString()) {
+                    case "bool": editor.putBoolean(entry.getKey(), value.getAsBoolean()); break;
+                    case "int": editor.putInt(entry.getKey(), value.getAsInt()); break;
+                    case "long": editor.putLong(entry.getKey(), value.getAsLong()); break;
+                    case "float": editor.putFloat(entry.getKey(), value.getAsFloat()); break;
+                    case "string": editor.putString(entry.getKey(), value.getAsString()); break;
+                    default: continue;
+                }
+                applied++;
+            } catch (RuntimeException ignored) {
+            }
+        }
+        java.io.File dir = new java.io.File(Tools.CTRLMAP_PATH);
+        com.google.gson.JsonObject controls = in.has("controls") && in.get("controls").isJsonObject() ? in.getAsJsonObject("controls") : new com.google.gson.JsonObject();
+        for (java.util.Map.Entry<String, com.google.gson.JsonElement> entry : controls.entrySet()) {
+            if (!controlName(entry.getKey()) || !entry.getValue().isJsonPrimitive()) continue;
+            String content = entry.getValue().getAsString();
+            if (content.length() > CONTROL_FILE_MAX || !content.contains("mControlDataList")) continue;
+            if (!dir.isDirectory() && !dir.mkdirs()) continue;
+            Tools.write(new java.io.File(dir, entry.getKey()).getAbsolutePath(), content);
+            applied++;
+        }
+        String chosen = in.has("defaultControls") ? in.get("defaultControls").getAsString() : "";
+        if (controlName(chosen) && new java.io.File(dir, chosen).isFile()) editor.putString("defaultCtrl", new java.io.File(dir, chosen).getAbsolutePath());
+        editor.commit();
+        return applied;
+    }
+
     private static JMinecraftVersionList.Version readVersion(String id) throws Exception {
         return Tools.GLOBAL_GSON.fromJson(Tools.read(Tools.DIR_HOME_VERSION + "/" + id + "/" + id + ".json"), JMinecraftVersionList.Version.class);
     }

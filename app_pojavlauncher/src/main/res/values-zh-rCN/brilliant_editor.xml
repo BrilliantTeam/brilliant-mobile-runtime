@@ -22,6 +22,7 @@
     <string name="brilliant_open_folder_hint">找不到可以打开文件夹的 App。请打开系统的“文件”App，在侧边菜单找到“辉煌启动器”。</string>
     <string name="brilliant_close">关闭</string>
     <string name="brilliant_back">返回</string>
+    <string name="brilliant_auto_keyboard">输入框出现时自动弹出键盘</string>
     <string-array name="brilliant_key_words">
         <item>无</item>
         <item>返回键（Esc）</item>
