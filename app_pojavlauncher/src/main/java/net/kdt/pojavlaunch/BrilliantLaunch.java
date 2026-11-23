@@ -50,16 +50,20 @@ public final class BrilliantLaunch {
     }
 
     public static void launch(Activity activity, String versionId, String gameDir, String username, String uuid,
-                              String accessToken, String xuid, int memoryMb, String language, String jvmArgs, String join, String controls, String mobile, Callback callback) {
+                              String accessToken, String xuid, int memoryMb, String language, String jvmArgs, String join, String controls, String mobile, long preparedMs, Callback callback) {
         new Thread(() -> {
             try {
+                long begun = android.os.SystemClock.elapsedRealtime();
                 prepare(activity, versionId, gameDir, username, uuid, accessToken, xuid, memoryMb, language, jvmArgs, controls, mobileData(mobile));
+                long prepared = android.os.SystemClock.elapsedRealtime();
                 new MinecraftDownloader().start(activity, null, versionId, new AsyncMinecraftDownloader.DoneListener() {
                     @Override
                     public void onDownloadDone() {
+                        long checked = android.os.SystemClock.elapsedRealtime();
                         Intent intent = new Intent(activity, MainActivity.class);
                         intent.putExtra(MainActivity.INTENT_MINECRAFT_VERSION, versionId);
                         intent.putExtra(MainActivity.INTENT_QUICK_JOIN, join);
+                        intent.putExtra(MainActivity.INTENT_TIMING, new long[]{preparedMs, prepared - begun, checked - prepared, checked});
                         intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
                         activity.runOnUiThread(() -> activity.startActivity(intent));
                         callback.onStarted();

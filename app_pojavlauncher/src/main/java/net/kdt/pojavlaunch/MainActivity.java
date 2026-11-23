@@ -90,6 +90,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     public static final String TAG = "MainActivity";
     public static final String INTENT_MINECRAFT_VERSION = "intent_version";
     public static final String INTENT_QUICK_JOIN = "brilliant_join";
+    public static final String INTENT_TIMING = "brilliant_timing";
 
     volatile public static boolean isInputStackCall;
 
@@ -531,6 +532,12 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         MinecraftAccount minecraftAccount = PojavProfile.getCurrentProfileContent(this, null);
         if (hasMods("sodium"))
             Logger.appendToLog("WARNING: Sodium is being used, Brilliant does NOT support this mod, you are on your own");
+        long[] timing = getIntent().getLongArrayExtra(INTENT_TIMING);
+        if (timing != null && timing.length == 4) {
+            Logger.appendToLog(String.format(java.util.Locale.ROOT, "[輝煌啟動器] 啟動耗時（毫秒）：啟動器準備 %d、執行層準備 %d、檔案檢查 %d、開啟遊戲畫面 %d；JVM 於 %s 啟動",
+                    timing[0], timing[1], timing[2], android.os.SystemClock.elapsedRealtime() - timing[3],
+                    new java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.ROOT).format(new java.util.Date())));
+        }
         Logger.appendToLog("--------- Starting game with Launcher Debug!");
         Tools.printLauncherInfo(versionId, Tools.isValidString(minecraftProfile.javaArgs) ? minecraftProfile.javaArgs : LauncherPreferences.PREF_CUSTOM_JAVA_ARGS, Tools.getTotalDeviceMemory(this));
         if(Tools.LOCAL_RENDERER.equals("opengles_mobileglues")) {

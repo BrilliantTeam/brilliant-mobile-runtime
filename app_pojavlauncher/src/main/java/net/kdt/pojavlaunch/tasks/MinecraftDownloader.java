@@ -559,6 +559,10 @@ public class MinecraftDownloader {
         }
 
         private void runCatching() throws Exception {
+            if(mDownloadSize > 0 && mTargetPath.isFile() && mTargetPath.length() == mDownloadSize) {
+                finishWithoutDownloading();
+                return;
+            }
             if(mDownloadClass == DownloadMirror.DOWNLOAD_CLASS_LIBRARIES && !Tools.isValidString(mTargetSha1)) {
                 // If we're downloading a library, try to get sha1 since it might be available as a file
                 tryGetLibrarySha1();
