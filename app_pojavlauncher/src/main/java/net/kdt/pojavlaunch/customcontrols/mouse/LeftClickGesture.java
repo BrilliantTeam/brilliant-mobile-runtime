@@ -13,8 +13,10 @@ import org.lwjgl.glfw.CallbackBridge;
 
 public class LeftClickGesture extends ValidatorGesture {
     public static final int FINGER_STILL_THRESHOLD = (int) Tools.dpToPx(9);
+    static final int TARGET_ENTITY = 1;
+    static final int TARGET_USABLE = 2;
     private float mGestureStartX, mGestureStartY, mGestureEndX, mGestureEndY;
-    private boolean mMouseActivated;
+    private int mHeldButton = -1;
 
     public LeftClickGesture(Handler handler) {
         super(handler);
@@ -37,8 +39,14 @@ public class LeftClickGesture extends ValidatorGesture {
         boolean fingerStill = LeftClickGesture.isFingerStill(mGestureStartX, mGestureStartY, mGestureEndX, mGestureEndY, FINGER_STILL_THRESHOLD);
         // If the finger is still, fire the gesture.
         if(fingerStill) {
-            sendMouseButton(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT, true);
-            mMouseActivated = true;
+            int target = CallbackBridge.nativeTouchTarget();
+            if(target >= 0 && (target & TARGET_USABLE) == 0 && (target & TARGET_ENTITY) != 0) {
+                sendMouseButton(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_RIGHT, true);
+                sendMouseButton(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_RIGHT, false);
+            } else {
+                mHeldButton = target >= 0 && (target & TARGET_USABLE) != 0 ? LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_RIGHT : LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT;
+                sendMouseButton(mHeldButton, true);
+            }
         }
         // Otherwise, don't click but still keep it active
         return true;
@@ -46,9 +54,9 @@ public class LeftClickGesture extends ValidatorGesture {
 
     @Override
     public void onGestureCancelled(boolean isSwitching) {
-        if(mMouseActivated) {
-            sendMouseButton(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT, false);
-            mMouseActivated = false;
+        if(mHeldButton >= 0) {
+            sendMouseButton(mHeldButton, false);
+            mHeldButton = -1;
         }
     }
 

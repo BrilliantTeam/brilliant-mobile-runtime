@@ -525,6 +525,231 @@ JNIEXPORT void JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeSetWindowAttrib(
 
     // Attaching every time is annoying, so stick the attachment to the Android GUI thread around
 }
+
+#define TOUCH_NAMES 32
+
+static const char* touch_default = "net.minecraft.client.Minecraft~net.minecraft.world.phys.HitResult~net.minecraft.world.phys.HitResult$Type~net.minecraft.client.player.LocalPlayer~net.minecraft.world.item.ItemStack~net.minecraft.world.item.ItemUseAnimation~net.minecraft.world.food.FoodProperties~"
+        "getInstance~()Lnet/minecraft/client/Minecraft;~hitResult~Lnet/minecraft/world/phys/HitResult;~player~Lnet/minecraft/client/player/LocalPlayer;~getType~()Lnet/minecraft/world/phys/HitResult$Type;~"
+        "getMainHandItem~()Lnet/minecraft/world/item/ItemStack;~getOffhandItem~canEat~getUseAnimation~()Lnet/minecraft/world/item/ItemUseAnimation;~NONE~Lnet/minecraft/world/item/ItemUseAnimation;~ENTITY~Lnet/minecraft/world/phys/HitResult$Type;~canAlwaysEat~"
+        "A~net.minecraft.core.component.DataComponents~FOOD~Lnet/minecraft/core/component/DataComponentType;~get~(Lnet/minecraft/core/component/DataComponentType;)Ljava/lang/Object;";
+
+static struct {
+    int state;
+    bool components;
+    jclass minecraft;
+    jmethodID getInstance, getType, mainHand, offHand, useAnimation, food, item, canAlwaysEat, canEat;
+    jfieldID hitResult, player;
+    jobject entity, none, foodType;
+} touch;
+
+#define TOUCH_CHECK(env, fail) do { if ((*env)->ExceptionCheck(env)) return fail; } while (0)
+
+static jclass touch_class(JNIEnv* env, jobject loader, jmethodID loadClass, const char* name) {
+    jstring text = (*env)->NewStringUTF(env, name);
+    TOUCH_CHECK(env, NULL);
+    jclass found = (*env)->CallObjectMethod(env, loader, loadClass, text);
+    TOUCH_CHECK(env, NULL);
+    return found;
+}
+
+static jobject touch_loader(JNIEnv* env) {
+    jclass thread = (*env)->FindClass(env, "java/lang/Thread");
+    TOUCH_CHECK(env, NULL);
+    jmethodID all = (*env)->GetStaticMethodID(env, thread, "getAllStackTraces", "()Ljava/util/Map;");
+    TOUCH_CHECK(env, NULL);
+    jobject map = (*env)->CallStaticObjectMethod(env, thread, all);
+    TOUCH_CHECK(env, NULL);
+    jmethodID keySet = (*env)->GetMethodID(env, (*env)->FindClass(env, "java/util/Map"), "keySet", "()Ljava/util/Set;");
+    TOUCH_CHECK(env, NULL);
+    jobject keys = (*env)->CallObjectMethod(env, map, keySet);
+    TOUCH_CHECK(env, NULL);
+    jmethodID toArray = (*env)->GetMethodID(env, (*env)->FindClass(env, "java/util/Set"), "toArray", "()[Ljava/lang/Object;");
+    TOUCH_CHECK(env, NULL);
+    jobjectArray threads = (*env)->CallObjectMethod(env, keys, toArray);
+    TOUCH_CHECK(env, NULL);
+    jmethodID getName = (*env)->GetMethodID(env, thread, "getName", "()Ljava/lang/String;");
+    TOUCH_CHECK(env, NULL);
+    jmethodID getLoader = (*env)->GetMethodID(env, thread, "getContextClassLoader", "()Ljava/lang/ClassLoader;");
+    TOUCH_CHECK(env, NULL);
+    jsize count = (*env)->GetArrayLength(env, threads);
+    for (jsize i = 0; i < count; i++) {
+        jobject each = (*env)->GetObjectArrayElement(env, threads, i);
+        jstring name = (*env)->CallObjectMethod(env, each, getName);
+        TOUCH_CHECK(env, NULL);
+        const char* chars = name ? (*env)->GetStringUTFChars(env, name, NULL) : NULL;
+        bool render = chars && strcmp(chars, "Render thread") == 0;
+        if (chars) (*env)->ReleaseStringUTFChars(env, name, chars);
+        if (render) return (*env)->CallObjectMethod(env, each, getLoader);
+        (*env)->DeleteLocalRef(env, name);
+        (*env)->DeleteLocalRef(env, each);
+    }
+    return NULL;
+}
+
+static char* touch_property(JNIEnv* env) {
+    jclass system = (*env)->FindClass(env, "java/lang/System");
+    TOUCH_CHECK(env, NULL);
+    jmethodID get = (*env)->GetStaticMethodID(env, system, "getProperty", "(Ljava/lang/String;)Ljava/lang/String;");
+    TOUCH_CHECK(env, NULL);
+    jstring value = (*env)->CallStaticObjectMethod(env, system, get, (*env)->NewStringUTF(env, "brilliant.touch"));
+    TOUCH_CHECK(env, NULL);
+    if (value == NULL) return NULL;
+    const char* chars = (*env)->GetStringUTFChars(env, value, NULL);
+    char* copy = chars ? strdup(chars) : NULL;
+    if (chars) (*env)->ReleaseStringUTFChars(env, value, chars);
+    return copy;
+}
+
+static bool touch_resolve(JNIEnv* env, jobject loader, jmethodID loadClass, char** n) {
+    jclass classes[7];
+    for (int i = 0; i < 7; i++) {
+        classes[i] = touch_class(env, loader, loadClass, n[i]);
+        TOUCH_CHECK(env, false);
+    }
+    jclass extra = touch_class(env, loader, loadClass, n[27]);
+    TOUCH_CHECK(env, false);
+    touch.components = n[26][0] == 'A';
+    touch.getInstance = (*env)->GetStaticMethodID(env, classes[0], n[7], n[8]);
+    TOUCH_CHECK(env, false);
+    touch.hitResult = (*env)->GetFieldID(env, classes[0], n[9], n[10]);
+    TOUCH_CHECK(env, false);
+    touch.player = (*env)->GetFieldID(env, classes[0], n[11], n[12]);
+    TOUCH_CHECK(env, false);
+    touch.getType = (*env)->GetMethodID(env, classes[1], n[13], n[14]);
+    TOUCH_CHECK(env, false);
+    touch.mainHand = (*env)->GetMethodID(env, classes[3], n[15], n[16]);
+    TOUCH_CHECK(env, false);
+    touch.offHand = (*env)->GetMethodID(env, classes[3], n[17], n[16]);
+    TOUCH_CHECK(env, false);
+    touch.canEat = (*env)->GetMethodID(env, classes[3], n[18], "(Z)Z");
+    TOUCH_CHECK(env, false);
+    touch.useAnimation = (*env)->GetMethodID(env, classes[4], n[19], n[20]);
+    TOUCH_CHECK(env, false);
+    touch.canAlwaysEat = (*env)->GetMethodID(env, classes[6], n[25], "()Z");
+    TOUCH_CHECK(env, false);
+    jfieldID none = (*env)->GetStaticFieldID(env, classes[5], n[21], n[22]);
+    TOUCH_CHECK(env, false);
+    jfieldID entity = (*env)->GetStaticFieldID(env, classes[2], n[23], n[24]);
+    TOUCH_CHECK(env, false);
+    jobject foodType = NULL;
+    if (touch.components) {
+        jfieldID field = (*env)->GetStaticFieldID(env, extra, n[28], n[29]);
+        TOUCH_CHECK(env, false);
+        foodType = (*env)->GetStaticObjectField(env, extra, field);
+        touch.food = (*env)->GetMethodID(env, classes[4], n[30], n[31]);
+    } else {
+        touch.item = (*env)->GetMethodID(env, classes[4], n[28], n[29]);
+        TOUCH_CHECK(env, false);
+        touch.food = (*env)->GetMethodID(env, extra, n[30], n[31]);
+    }
+    TOUCH_CHECK(env, false);
+    touch.minecraft = (*env)->NewGlobalRef(env, classes[0]);
+    touch.entity = (*env)->NewGlobalRef(env, (*env)->GetStaticObjectField(env, classes[2], entity));
+    touch.none = (*env)->NewGlobalRef(env, (*env)->GetStaticObjectField(env, classes[5], none));
+    touch.foodType = foodType ? (*env)->NewGlobalRef(env, foodType) : NULL;
+    return !(*env)->ExceptionCheck(env);
+}
+
+static bool touch_try(JNIEnv* env, jobject loader, jmethodID loadClass, char* table) {
+    char* names[TOUCH_NAMES];
+    int count = 0;
+    for (char* save = NULL, *part = strtok_r(table, "~", &save); part && count < TOUCH_NAMES; part = strtok_r(NULL, "~", &save)) names[count++] = part;
+    if (count != TOUCH_NAMES) return false;
+    bool ok = touch_resolve(env, loader, loadClass, names);
+    jthrowable error = (*env)->ExceptionOccurred(env);
+    (*env)->ExceptionClear(env);
+    if (!ok && error && brilliant_input_trace()) {
+        jstring text = (*env)->CallObjectMethod(env, error, (*env)->GetMethodID(env, (*env)->FindClass(env, "java/lang/Throwable"), "toString", "()Ljava/lang/String;"));
+        const char* chars = text && !(*env)->ExceptionCheck(env) ? (*env)->GetStringUTFChars(env, text, NULL) : NULL;
+        TRACE("touch names %s failed: %s", names[0], chars ? chars : "?");
+        if (chars) (*env)->ReleaseStringUTFChars(env, text, chars);
+        (*env)->ExceptionClear(env);
+    }
+    return ok;
+}
+
+static bool touch_prepare(JNIEnv* env) {
+    jobject loader = touch_loader(env);
+    TOUCH_CHECK(env, false);
+    if (loader == NULL) return false;
+    jmethodID loadClass = (*env)->GetMethodID(env, (*env)->FindClass(env, "java/lang/ClassLoader"), "loadClass", "(Ljava/lang/String;)Ljava/lang/Class;");
+    TOUCH_CHECK(env, false);
+    char* property = touch_property(env);
+    (*env)->ExceptionClear(env);
+    bool ok = false;
+    for (char* save = NULL, *table = property ? strtok_r(property, "|", &save) : NULL; table && !ok; table = strtok_r(NULL, "|", &save)) {
+        char* copy = strdup(table);
+        ok = touch_try(env, loader, loadClass, copy);
+        free(copy);
+    }
+    free(property);
+    if (!ok) {
+        char* copy = strdup(touch_default);
+        ok = touch_try(env, loader, loadClass, copy);
+        free(copy);
+    }
+    return ok;
+}
+
+static int touch_usable(JNIEnv* env, jobject player, jmethodID hand) {
+    jobject stack = (*env)->CallObjectMethod(env, player, hand);
+    TOUCH_CHECK(env, -1);
+    if (stack == NULL) return 0;
+    jobject animation = (*env)->CallObjectMethod(env, stack, touch.useAnimation);
+    TOUCH_CHECK(env, -1);
+    if ((*env)->IsSameObject(env, animation, touch.none)) return 0;
+    jobject food;
+    if (touch.components) {
+        food = (*env)->CallObjectMethod(env, stack, touch.food, touch.foodType);
+    } else {
+        jobject item = (*env)->CallObjectMethod(env, stack, touch.item);
+        TOUCH_CHECK(env, -1);
+        food = item ? (*env)->CallObjectMethod(env, item, touch.food) : NULL;
+    }
+    TOUCH_CHECK(env, -1);
+    if (food == NULL) return 1;
+    jboolean always = (*env)->CallBooleanMethod(env, food, touch.canAlwaysEat);
+    TOUCH_CHECK(env, -1);
+    jboolean edible = (*env)->CallBooleanMethod(env, player, touch.canEat, always);
+    TOUCH_CHECK(env, -1);
+    return edible ? 1 : 0;
+}
+
+static jint touch_target(JNIEnv* env) {
+    if (touch.state == 0) touch.state = touch_prepare(env) ? 1 : -1;
+    if (touch.state < 0) return -1;
+    jobject mc = (*env)->CallStaticObjectMethod(env, touch.minecraft, touch.getInstance);
+    TOUCH_CHECK(env, -1);
+    if (mc == NULL) return -1;
+    jobject player = (*env)->GetObjectField(env, mc, touch.player);
+    if (player == NULL) return -1;
+    jobject hit = (*env)->GetObjectField(env, mc, touch.hitResult);
+    jboolean entity = JNI_FALSE;
+    if (hit != NULL) {
+        jobject type = (*env)->CallObjectMethod(env, hit, touch.getType);
+        TOUCH_CHECK(env, -1);
+        entity = (*env)->IsSameObject(env, type, touch.entity);
+    }
+    int main = touch_usable(env, player, touch.mainHand);
+    if (main < 0) return -1;
+    int off = main ? 0 : touch_usable(env, player, touch.offHand);
+    if (off < 0) return -1;
+    return (entity ? 1 : 0) | (main || off ? 2 : 0);
+}
+
+JNIEXPORT jint JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeTouchTarget(__attribute__((unused)) JNIEnv* env, __attribute__((unused)) jclass clazz) {
+    if (touch.state < 0 || pojav_environ->runtimeJavaVMPtr == NULL) return -1;
+    TRY_ATTACH_ENV(jvm_env, pojav_environ->runtimeJavaVMPtr, "nativeTouchTarget failed: %i", return -1;);
+    if ((*jvm_env)->PushLocalFrame(jvm_env, 64) != 0) {
+        (*jvm_env)->ExceptionClear(jvm_env);
+        return -1;
+    }
+    jint result = touch_target(jvm_env);
+    (*jvm_env)->ExceptionClear(jvm_env);
+    (*jvm_env)->PopLocalFrame(jvm_env, NULL);
+    if (brilliant_input_trace()) TRACE("touch target %d", result);
+    return result;
+}
 const static JNINativeMethod critical_fcns[] = {
         {"nativeSetUseInputStackQueue", "(Z)V", critical_set_stackqueue},
         {"nativeSendChar", "(C)Z", critical_send_char},
