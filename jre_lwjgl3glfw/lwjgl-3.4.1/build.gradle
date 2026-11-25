@@ -71,9 +71,10 @@ jar {
             from excludedModulesFileList
             into archiveFile.get().asFile.parentFile
         }
-        writeVersionFile([jarFile] as File[] + excludedModulesFileList, versionFile)
+        writeVersionFile([jarFile] as File[] + excludedModulesFileList + [project(':app_pojavlauncher').file("libs/lwjgl-${lwjglVersion}-natives-release.aar")], versionFile)
     }
     // Adds the jank to outputs
+    inputs.file(project(':app_pojavlauncher').file("libs/lwjgl-${lwjglVersion}-natives-release.aar"))
     outputs.file(versionFile)
     outputs.files excludedModules.collect { path -> new File(destinationDirectory.get().asFile, path) }
 ////  Prints out the output.files for troubleshooting
