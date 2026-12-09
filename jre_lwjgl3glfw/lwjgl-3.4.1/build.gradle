@@ -31,7 +31,6 @@ jar {
             "lwjgl-shaderc.jar",
             "lwjgl-spvc.jar",
             "lwjgl-vma.jar",
-            "lwjgl-vulkan.jar",
             "lwjgl-spng.jar"
     ]
 
