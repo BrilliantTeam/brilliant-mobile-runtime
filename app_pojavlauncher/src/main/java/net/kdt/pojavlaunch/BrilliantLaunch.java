@@ -87,6 +87,8 @@ public final class BrilliantLaunch {
                 Tools.initStorageConstants(activity);
                 LauncherPreferences.loadPreferences(activity);
                 AsyncAssetManager.unpackComponentsNow(activity);
+                brilliantProfile();
+                LauncherProfiles.write();
                 if (!NewJREUtil.installNewJreIfNeeded(activity, readVersion(versionId))) throw new IllegalStateException("Java runtime install failed");
                 Intent intent = new Intent(activity, JavaGUILauncherActivity.class)
                         .putExtra("javaArgs", javaArgs)
@@ -98,6 +100,16 @@ public final class BrilliantLaunch {
                 callback.onFailed(e);
             }
         }, "BrilliantInstaller").start();
+    }
+
+    private static MinecraftProfile brilliantProfile() {
+        LauncherProfiles.load();
+        MinecraftProfile profile = LauncherProfiles.mainProfileJson.profiles.get(PROFILE_KEY);
+        if (profile == null) profile = new MinecraftProfile();
+        profile.name = "Brilliant";
+        LauncherProfiles.mainProfileJson.profiles.put(PROFILE_KEY, profile);
+        LauncherPreferences.DEFAULT_PREF.edit().putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, PROFILE_KEY).commit();
+        return profile;
     }
 
     private static void prepare(Activity activity, String versionId, String gameDir, String username, String uuid,
@@ -118,18 +130,13 @@ public final class BrilliantLaunch {
         account.save();
         PojavProfile.setCurrentProfile(activity, username);
 
-        LauncherProfiles.load();
-        MinecraftProfile profile = LauncherProfiles.mainProfileJson.profiles.get(PROFILE_KEY);
-        if (profile == null) profile = new MinecraftProfile();
-        profile.name = "Brilliant";
+        MinecraftProfile profile = brilliantProfile();
         profile.lastVersionId = versionId;
         profile.gameDir = Tools.LAUNCHERPROFILES_RTPREFIX + gameDir;
         profile.javaArgs = jvmArgs;
-        LauncherProfiles.mainProfileJson.profiles.put(PROFILE_KEY, profile);
         LauncherProfiles.write();
 
         android.content.SharedPreferences.Editor prefs = LauncherPreferences.DEFAULT_PREF.edit()
-                .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, PROFILE_KEY)
                 .putBoolean("force_english", "en".equals(language));
         int deviceRam = Tools.getTotalDeviceMemory(activity);
         int allocation = memoryMb > 0 ? memoryMb : memoryFor(deviceRam, mobile.memoryTiers);
