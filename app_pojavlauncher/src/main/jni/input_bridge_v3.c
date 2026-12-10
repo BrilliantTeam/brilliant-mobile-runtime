@@ -537,7 +537,7 @@ static struct {
     int state;
     bool components;
     jclass minecraft;
-    jmethodID getInstance, getType, mainHand, offHand, useAnimation, food, item, canAlwaysEat, canEat;
+    jmethodID getInstance, getType, mainHand, offHand, useAnimation, food, item, canAlwaysEat, canEat, ordinal;
     jfieldID hitResult, player;
     jobject entity, none, foodType;
 } touch;
@@ -643,6 +643,8 @@ static bool touch_resolve(JNIEnv* env, jobject loader, jmethodID loadClass, char
         touch.food = (*env)->GetMethodID(env, extra, n[30], n[31]);
     }
     TOUCH_CHECK(env, false);
+    touch.ordinal = (*env)->GetMethodID(env, (*env)->FindClass(env, "java/lang/Enum"), "ordinal", "()I");
+    TOUCH_CHECK(env, false);
     touch.minecraft = (*env)->NewGlobalRef(env, classes[0]);
     touch.entity = (*env)->NewGlobalRef(env, (*env)->GetStaticObjectField(env, classes[2], entity));
     touch.none = (*env)->NewGlobalRef(env, (*env)->GetStaticObjectField(env, classes[5], none));
@@ -698,6 +700,9 @@ static int touch_usable(JNIEnv* env, jobject player, jmethodID hand) {
     jobject animation = (*env)->CallObjectMethod(env, stack, touch.useAnimation);
     TOUCH_CHECK(env, -1);
     if ((*env)->IsSameObject(env, animation, touch.none)) return 0;
+    jint kind = (*env)->CallIntMethod(env, animation, touch.ordinal);
+    TOUCH_CHECK(env, -1);
+    if (kind == 3) return 2;
     jobject food;
     if (touch.components) {
         food = (*env)->CallObjectMethod(env, stack, touch.food, touch.foodType);
@@ -732,9 +737,9 @@ static jint touch_target(JNIEnv* env) {
     }
     int main = touch_usable(env, player, touch.mainHand);
     if (main < 0) return -1;
-    int off = main ? 0 : touch_usable(env, player, touch.offHand);
+    int off = touch_usable(env, player, touch.offHand);
     if (off < 0) return -1;
-    return (entity ? 1 : 0) | (main || off ? 2 : 0);
+    return (entity ? 1 : 0) | (main == 1 || off == 1 ? 2 : 0) | (main == 2 || off == 2 ? 4 : 0);
 }
 
 JNIEXPORT jint JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeTouchTarget(__attribute__((unused)) JNIEnv* env, __attribute__((unused)) jclass clazz) {

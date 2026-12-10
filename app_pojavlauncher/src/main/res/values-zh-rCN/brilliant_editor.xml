@@ -46,5 +46,6 @@
         <item>游戏菜单</item>
         <item>鼠标侧键（后退）</item>
         <item>鼠标侧键（前进）</item>
+        <item>举盾</item>
     </string-array>
 </resources>

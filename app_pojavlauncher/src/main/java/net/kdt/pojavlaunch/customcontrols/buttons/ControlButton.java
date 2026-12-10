@@ -45,6 +45,22 @@ public class ControlButton extends TextView implements ControlInterface {
         sendKeyPresses(true);
     };
 
+    private boolean mShieldHeld;
+    private final Runnable mShieldPoll = new Runnable() {
+        @Override
+        public void run() {
+            int target = CallbackBridge.isGrabbing() ? CallbackBridge.nativeTouchTarget() : -1;
+            boolean held = target >= 0 && (target & 4) != 0;
+            ControlLayout parent = getControlLayoutParent();
+            if (held != mShieldHeld && parent != null && !parent.getModifiable()) {
+                mShieldHeld = held;
+                if (!held && isActivated()) sendKeyPresses(false);
+                updateVisibility(CallbackBridge.isGrabbing(), parent.areControlVisible());
+            }
+            postDelayed(this, 250);
+        }
+    };
+
     protected boolean mIsToggled = false;
     protected boolean mIsPointerOutOfBounds = false;
 
@@ -122,6 +138,7 @@ public class ControlButton extends TextView implements ControlInterface {
             case "collapse": return R.drawable.brilliant_icon_chevron_right;
             case "eye": return R.drawable.brilliant_icon_eye;
             case "eye-closed": return R.drawable.brilliant_icon_eye_closed;
+            case "shield": return R.drawable.brilliant_icon_shield;
             default: return 0;
         }
     }
@@ -147,6 +164,29 @@ public class ControlButton extends TextView implements ControlInterface {
         }
     }
 
+
+    private boolean isShield() {
+        for (int keycode : mProperties.keycodes) if (keycode == ControlData.SPECIALBTN_SHIELD) return true;
+        return false;
+    }
+
+    @Override
+    public void updateVisibility(boolean isGrabbing, boolean controlsShown) {
+        if (isShield() && !mShieldHeld) setVisible(false);
+        else ControlInterface.super.updateVisibility(isGrabbing, controlsShown);
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        if (isShield()) post(mShieldPoll);
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        removeCallbacks(mShieldPoll);
+        super.onDetachedFromWindow();
+    }
 
     public void loadEditValues(EditControlSideDialog editControlPopup){
         editControlPopup.loadValues(getProperties());
@@ -296,6 +336,7 @@ public class ControlButton extends TextView implements ControlInterface {
                 break;
 
             case ControlData.SPECIALBTN_MOUSESEC:
+            case ControlData.SPECIALBTN_SHIELD:
                 sendMouseButton(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_RIGHT, isDown);
                 break;
 

@@ -46,5 +46,6 @@
         <item>遊戲選單</item>
         <item>滑鼠側鍵（上一頁）</item>
         <item>滑鼠側鍵（下一頁）</item>
+        <item>舉盾</item>
     </string-array>
 </resources>

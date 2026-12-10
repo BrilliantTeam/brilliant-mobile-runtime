@@ -47,5 +47,6 @@
         <item>Game menu</item>
         <item>Mouse back</item>
         <item>Mouse forward</item>
+        <item>Raise shield</item>
     </string-array>
 </resources>
