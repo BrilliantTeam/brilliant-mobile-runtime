@@ -114,6 +114,11 @@
         <item name="android:gravity">center_vertical</item>
     </style>
 
+    <style name="BrilliantRemapperOverlay" parent="">
+        <item name="android:colorBackground">@android:color/transparent</item>
+        <item name="android:colorAccent">@color/brilliant_accent</item>
+    </style>
+
     <style name="BrilliantSpinner" parent="Widget.AppCompat.Spinner">
         <item name="android:background">@drawable/brilliant_select</item>
         <item name="android:popupBackground">@drawable/background_control_editor</item>

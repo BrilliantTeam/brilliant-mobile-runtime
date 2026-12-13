@@ -22,6 +22,16 @@
     <string name="brilliant_open_folder_hint">找不到可以開啟資料夾的 App。請打開系統的「檔案」App，在側邊選單找到「輝煌啟動器」。</string>
     <string name="brilliant_close">關閉</string>
     <string name="brilliant_back">返回</string>
+    <string name="brilliant_gamepad_map">手把鍵位</string>
+    <string name="brilliant_gamepad_hint">按下手把按鍵會跳到對應項目，點一下即可更改</string>
+    <string name="brilliant_keymap">鍵位檔</string>
+    <string name="brilliant_keymap_export">匯出並分享</string>
+    <string name="brilliant_keymap_import">匯入</string>
+    <string name="brilliant_keymap_imported_touch">已匯入，按儲存後套用</string>
+    <string name="brilliant_keymap_imported_gamepad">已匯入手把鍵位</string>
+    <string name="brilliant_keymap_wrong_touch">這是觸控鍵位檔，請到「自訂控制鍵」匯入</string>
+    <string name="brilliant_keymap_wrong_gamepad">這是手把鍵位檔，請到「手把鍵位」匯入</string>
+    <string name="brilliant_keymap_invalid">這不是有效的鍵位檔</string>
     <string name="brilliant_auto_keyboard">輸入框出現時自動跳出鍵盤</string>
     <string-array name="brilliant_key_words">
         <item>無</item>

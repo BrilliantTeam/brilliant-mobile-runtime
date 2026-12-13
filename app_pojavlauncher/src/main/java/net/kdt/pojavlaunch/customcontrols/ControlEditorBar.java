@@ -2,7 +2,7 @@ package net.kdt.pojavlaunch.customcontrols;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.graphics.Color;
+import android.net.Uri;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
@@ -11,9 +11,11 @@ import android.widget.LinearLayout;
 import android.widget.PopupWindow;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
 import androidx.appcompat.app.AlertDialog;
 
 import net.kdt.pojavlaunch.BrilliantLaunch;
+import net.kdt.pojavlaunch.BrilliantToast;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
@@ -26,6 +28,7 @@ public class ControlEditorBar extends LinearLayout {
 
     private final ControlLayout mLayout;
     private final EditorExitable mExit;
+    private final ActivityResultLauncher<String[]> mImportLauncher;
     private final TextView[] mTabs = new TextView[CONTEXTS.length];
     private android.graphics.Typeface mTabFont;
     private PopupWindow mPopup;
@@ -33,10 +36,11 @@ public class ControlEditorBar extends LinearLayout {
     private boolean mAtBottom = false;
     private String mSnapshot;
 
-    public ControlEditorBar(Context context, ControlLayout layout, EditorExitable exit) {
+    public ControlEditorBar(Context context, ControlLayout layout, EditorExitable exit, ActivityResultLauncher<String[]> importLauncher) {
         super(context);
         mLayout = layout;
         mExit = exit;
+        mImportLauncher = importLauncher;
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
         setBackgroundResource(R.drawable.brilliant_float);
@@ -81,6 +85,9 @@ public class ControlEditorBar extends LinearLayout {
         TextView flip = chip(R.string.brilliant_editor_flip, v -> flip());
         flip.setContentDescription(context.getString(R.string.brilliant_editor_flip_label));
         addView(flip);
+        TextView keymap = chip(R.string.brilliant_keymap, null);
+        keymap.setOnClickListener(v -> openKeymapMenu(keymap));
+        addView(keymap);
         addView(chip(R.string.brilliant_editor_reset, v -> confirmReset()));
         addView(chip(R.string.brilliant_editor_cancel, v -> requestCancel()));
         addView(button(R.string.brilliant_editor_save, v -> save(), R.style.BrilliantChip_Accent));
@@ -137,29 +144,48 @@ public class ControlEditorBar extends LinearLayout {
     }
 
     private void openAddMenu(View anchor) {
-        LinearLayout list = new LinearLayout(getContext());
-        list.setOrientation(VERTICAL);
-        list.setBackgroundResource(R.drawable.background_control_editor);
-        PopupWindow popup = new PopupWindow(list, LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, false);
-        mPopup = popup;
-        popup.setOutsideTouchable(true);
-        popup.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-        popup.setElevation(dp(8));
-        int[] labels = {R.string.brilliant_editor_add_button, R.string.brilliant_editor_add_drawer, R.string.brilliant_editor_add_joystick};
-        int[] icons = {R.drawable.brilliant_icon_grid, R.drawable.brilliant_icon_menu, R.drawable.brilliant_icon_gamepad};
-        for (int i = 0; i < labels.length; i++) {
-            final int kind = i;
-            TextView item = (TextView) android.view.LayoutInflater.from(getContext()).inflate(R.layout.brilliant_menu_item, list, false);
-            item.setText(labels[i]);
-            item.setCompoundDrawablesRelativeWithIntrinsicBounds(icons[i], 0, 0, 0);
-            item.setMinWidth(dp(200));
-            item.setOnClickListener(v -> {
-                popup.dismiss();
-                addControl(kind);
-            });
-            list.addView(item);
+        mPopup = KeymapFiles.menu(anchor,
+                new int[]{R.string.brilliant_editor_add_button, R.string.brilliant_editor_add_drawer, R.string.brilliant_editor_add_joystick},
+                new int[]{R.drawable.brilliant_icon_grid, R.drawable.brilliant_icon_menu, R.drawable.brilliant_icon_gamepad},
+                this::addControl);
+    }
+
+    private void openKeymapMenu(View anchor) {
+        mPopup = KeymapFiles.menu(anchor,
+                new int[]{R.string.brilliant_keymap_export, R.string.brilliant_keymap_import},
+                new int[]{R.drawable.brilliant_icon_arrow_up, R.drawable.brilliant_icon_download},
+                index -> {
+                    mLayout.removeEditWindow();
+                    if (index == 0) KeymapFiles.share(getContext(), mLayout.snapshot(), "brilliant-touch-controls.json");
+                    else mImportLauncher.launch(KeymapFiles.PICK_TYPES);
+                });
+    }
+
+    public void importKeymap(Uri uri) {
+        String json;
+        try {
+            json = KeymapFiles.read(getContext(), uri);
+        } catch (Exception e) {
+            Tools.showError(getContext(), e);
+            return;
         }
-        popup.showAsDropDown(anchor);
+        int type = KeymapFiles.typeOf(json);
+        if (type != KeymapFiles.TOUCH) {
+            BrilliantToast.show(getContext(), KeymapFiles.wrongTypeMessage(type));
+            return;
+        }
+        try {
+            File temp = new File(new File(getContext().getCacheDir(), "keymaps"), "import-touch.json");
+            File parent = temp.getParentFile();
+            if (parent != null && !parent.isDirectory() && !parent.mkdirs()) throw new java.io.IOException("Cannot create " + parent);
+            Tools.write(temp.getAbsolutePath(), json);
+            mLayout.loadLayout(temp.getAbsolutePath());
+        } catch (Exception e) {
+            BrilliantToast.show(getContext(), R.string.brilliant_keymap_invalid);
+            return;
+        }
+        showContext(mContext);
+        BrilliantToast.show(getContext(), R.string.brilliant_keymap_imported_touch);
     }
 
     private void addControl(int kind) {

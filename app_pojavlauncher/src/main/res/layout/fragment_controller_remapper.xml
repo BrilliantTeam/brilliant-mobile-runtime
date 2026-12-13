@@ -1,85 +1,133 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:clickable="true"
     android:background="@color/background_app">
 
     <LinearLayout
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        app:layout_constraintBottom_toTopOf="@+id/gamepad_remapper_recycler"
-        app:layout_constraintEnd_toStartOf="@+id/guideline4"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        android:gravity="center_vertical"
+        android:background="@drawable/brilliant_float"
+        android:paddingStart="12dp"
+        android:paddingEnd="6dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="4dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical"
-            android:textColor="?android:attr/textColorPrimary"
-            android:text="@string/controller_remapper_exit_part1" />
+            android:text="@string/brilliant_gamepad_map"
+            android:textColor="@color/primary_text"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:singleLine="true" />
+
+        <LinearLayout
+            android:id="@+id/gamepad_remapper_mode_container"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:orientation="horizontal"
+            android:background="@drawable/mc_sunken"
+            android:padding="2dp">
+
+            <TextView
+                android:id="@+id/gamepad_remapper_mode_game"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="36dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:gravity="center"
+                android:singleLine="true"
+                android:textSize="14sp"
+                android:text="@string/brilliant_editor_game"
+                android:background="@drawable/mc_segment"
+                android:textColor="@color/mc_segment_text" />
+
+            <TextView
+                android:id="@+id/gamepad_remapper_mode_menu"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="36dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:gravity="center"
+                android:singleLine="true"
+                android:textSize="14sp"
+                android:text="@string/brilliant_editor_menu"
+                android:background="@drawable/mc_segment"
+                android:textColor="@color/mc_segment_text" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:paddingStart="10dp"
+            android:paddingEnd="6dp"
+            android:text="@string/brilliant_gamepad_hint"
+            android:textColor="@color/secondary_text"
+            android:textSize="12sp"
+            android:singleLine="true"
+            android:ellipsize="end" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/controller_remapper_exit_part1"
+            android:textColor="@color/secondary_text"
+            android:textSize="12sp" />
 
         <ImageView
-            android:id="@+id/imageView2"
-            android:layout_width="30sp"
-            android:layout_height="30sp"
-            android:layout_gravity="center_vertical"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginHorizontal="2dp"
             android:contentDescription="@string/controller_button_select"
             app:srcCompat="@drawable/button_select" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical"
-            android:textColor="?android:attr/textColorPrimary"
-            android:text="@string/controller_remapper_exit_part2" />
-
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/gamepad_remapper_mode_container"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:layout_marginTop="@dimen/padding_heavy"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="@+id/guideline4"
-        app:layout_constraintTop_toTopOf="parent">
+            android:text="@string/controller_remapper_exit_part2"
+            android:textColor="@color/secondary_text"
+            android:textSize="12sp" />
 
         <TextView
-            android:id="@+id/gamepad_remapper_mode_label"
+            android:id="@+id/gamepad_remapper_keymap"
+            style="@style/BrilliantChip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:text="@string/controller_remapper_operating_mode"
-            android:textColor="?android:attr/textColorPrimary" />
+            android:layout_marginStart="6dp"
+            android:text="@string/brilliant_keymap" />
 
-        <Spinner
-            android:id="@+id/gamepad_remapper_mode_spinner"
+        <TextView
+            android:id="@+id/gamepad_remapper_reset"
+            style="@style/BrilliantChip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minHeight="48dp" />
+            android:layout_marginStart="6dp"
+            android:text="@string/brilliant_remap_reset" />
+
+        <TextView
+            android:id="@+id/gamepad_remapper_close"
+            style="@style/BrilliantChip.Accent"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:text="@string/brilliant_close" />
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/gamepad_remapper_recycler"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="@dimen/padding_heavy"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/gamepad_remapper_mode_container" />
-
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideline4"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.5" />
-
-
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+        android:layout_weight="1"
+        android:paddingHorizontal="8dp"
+        android:clipToPadding="false" />
+</LinearLayout>

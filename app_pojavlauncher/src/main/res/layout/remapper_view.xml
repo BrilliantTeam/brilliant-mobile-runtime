@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <View
+        android:layout_width="360dp"
+        android:layout_height="220dp"
+        android:layout_gravity="center_horizontal|bottom"
+        android:background="@drawable/brilliant_remap_panel" />
+
+    <fr.spse.gamepad_remapper.RemapperView
+        android:id="@+id/remapper_view"
+        android:layout_width="360dp"
+        android:layout_height="220dp"
+        android:layout_gravity="center_horizontal|bottom"
+        android:theme="@style/BrilliantRemapperOverlay"
+        android:background="@android:color/transparent"
+        android:textColor="@color/primary_text"
+        android:textSize="16sp"
+        android:focusable="true"
+        android:focusableInTouchMode="true" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal|bottom"
+        android:layout_marginBottom="178dp"
+        android:text="@string/brilliant_remap_title"
+        android:textColor="@color/brilliant_accent"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:singleLine="true" />
+
+    <ImageButton
+        android:id="@+id/back_button"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_gravity="center_horizontal|bottom"
+        android:layout_marginEnd="133dp"
+        android:layout_marginBottom="166dp"
+        android:background="@drawable/brilliant_chip"
+        android:contentDescription="@string/brilliant_back"
+        android:focusable="false"
+        android:focusableInTouchMode="false"
+        android:src="@drawable/brilliant_icon_chevron_left" />
+
+    <Button
+        android:id="@+id/skip_button"
+        style="@style/BrilliantChip"
+        android:layout_width="72dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal|bottom"
+        android:layout_marginStart="119dp"
+        android:layout_marginBottom="166dp"
+        android:focusable="false"
+        android:focusableInTouchMode="false"
+        android:text="@string/skip" />
+</FrameLayout>

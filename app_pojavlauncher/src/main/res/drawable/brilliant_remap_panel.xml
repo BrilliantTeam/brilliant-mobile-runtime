@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/brilliant_panel"
+    android:insetLeft="40px"
+    android:insetRight="40px"
+    android:insetBottom="40px" />

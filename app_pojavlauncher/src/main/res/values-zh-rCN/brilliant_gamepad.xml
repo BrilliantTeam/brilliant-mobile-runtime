@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bind_process_waiting_button">请按下 %s</string>
+    <string name="bind_process_waiting_joystick">请把%1$s摇杆往%2$s推</string>
+    <string name="bind_process_left">左</string>
+    <string name="bind_process_right">右</string>
+    <string name="bind_process_up">上</string>
+    <string name="bind_process_down">下</string>
+    <string name="bind_process_bottom">下</string>
+    <string name="button_dpad">方向键</string>
+    <string name="button_joystick">摇杆按键</string>
+    <string name="button_shoulder">肩键</string>
+    <string name="button_trigger">扳机键</string>
+    <string name="skip">跳过</string>
+    <string name="brilliant_remap_title">识别手柄按键</string>
+    <string name="brilliant_remap_reset">重新设定</string>
+    <string name="brilliant_remap_press_any">按下手柄任意按键开始重新设定</string>
+    <string name="brilliant_remap_done">手柄按键已重新设定</string>
+</resources>

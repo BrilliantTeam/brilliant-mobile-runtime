@@ -23,6 +23,16 @@
     <string name="brilliant_open_folder_hint">No app can open folders. Open the system Files app and find Brilliant Launcher in the side menu.</string>
     <string name="brilliant_close">Close</string>
     <string name="brilliant_back">Back</string>
+    <string name="brilliant_gamepad_map">Gamepad controls</string>
+    <string name="brilliant_gamepad_hint">Press a gamepad button to jump to it, tap a row to change its keys</string>
+    <string name="brilliant_keymap">Keymap file</string>
+    <string name="brilliant_keymap_export">Export and share</string>
+    <string name="brilliant_keymap_import">Import</string>
+    <string name="brilliant_keymap_imported_touch">Imported. Tap Save to apply</string>
+    <string name="brilliant_keymap_imported_gamepad">Gamepad controls imported</string>
+    <string name="brilliant_keymap_wrong_touch">This is a touch controls file. Import it from Custom controls</string>
+    <string name="brilliant_keymap_wrong_gamepad">This is a gamepad controls file. Import it from Gamepad controls</string>
+    <string name="brilliant_keymap_invalid">This is not a valid keymap file</string>
     <string name="brilliant_auto_keyboard">Show the keyboard automatically in text fields</string>
     <string-array name="brilliant_key_words">
         <item>None</item>

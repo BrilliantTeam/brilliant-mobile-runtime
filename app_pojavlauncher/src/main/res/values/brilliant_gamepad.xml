@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bind_process_waiting_button">Press %s</string>
+    <string name="bind_process_waiting_joystick">Push the %1$s stick %2$s</string>
+    <string name="bind_process_left">left</string>
+    <string name="bind_process_right">right</string>
+    <string name="bind_process_up">up</string>
+    <string name="bind_process_down">down</string>
+    <string name="bind_process_bottom">down</string>
+    <string name="button_dpad">D-pad</string>
+    <string name="button_joystick">stick button</string>
+    <string name="button_shoulder">bumper</string>
+    <string name="button_trigger">trigger</string>
+    <string name="skip">Skip</string>
+    <string name="brilliant_remap_title">Set up your gamepad</string>
+    <string name="brilliant_remap_reset">Set up again</string>
+    <string name="brilliant_remap_press_any">Press any gamepad button to start</string>
+    <string name="brilliant_remap_done">Gamepad set up</string>
+</resources>

@@ -9,6 +9,8 @@ import net.kdt.pojavlaunch.utils.FileUtils;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 
 public class GamepadMapStore {
     private static final File STORE_FILE = new File(Tools.DIR_DATA, "gamepad_map.json");
@@ -46,6 +48,38 @@ public class GamepadMapStore {
         FileUtils.ensureParentDirectory(STORE_FILE);
         String jsonData = Tools.GLOBAL_GSON.toJson(sMapStore);
         Tools.write(STORE_FILE.getAbsolutePath(), jsonData);
+    }
+
+    public static String exportJson() {
+        if(sMapStore == null) load();
+        return Tools.GLOBAL_GSON.toJson(sMapStore);
+    }
+
+    public static boolean importJson(String json) throws IOException {
+        GamepadMapStore mapStore;
+        try {
+            mapStore = Tools.GLOBAL_GSON.fromJson(json, GamepadMapStore.class);
+        } catch (JsonParseException e) {
+            return false;
+        }
+        if(mapStore == null || !isComplete(mapStore.mInGameMap) || !isComplete(mapStore.mInMenuMap)) return false;
+        sMapStore = mapStore;
+        save();
+        return true;
+    }
+
+    static boolean isComplete(GamepadMap map) {
+        if(map == null) return false;
+        for(Field field : GamepadMap.class.getFields()) {
+            if(Modifier.isStatic(field.getModifiers())) continue;
+            try {
+                Object button = field.get(map);
+                if(!(button instanceof GamepadEmulatedButton) || ((GamepadEmulatedButton) button).keycodes == null) return false;
+            } catch (IllegalAccessException e) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static GamepadMap getGameMap() {

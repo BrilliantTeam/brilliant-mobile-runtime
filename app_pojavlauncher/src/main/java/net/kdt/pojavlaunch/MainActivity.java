@@ -41,6 +41,8 @@ import android.widget.ArrayAdapter;
 import android.widget.FrameLayout;
 import android.widget.ListView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -51,6 +53,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsAnimationCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
+import androidx.fragment.app.Fragment;
 
 import com.kdt.LoggerView;
 
@@ -59,6 +62,7 @@ import net.kdt.pojavlaunch.customcontrols.ControlEditorBar;
 import net.kdt.pojavlaunch.customcontrols.ControlLayout;
 import net.kdt.pojavlaunch.customcontrols.CustomControls;
 import net.kdt.pojavlaunch.customcontrols.EditorExitable;
+import net.kdt.pojavlaunch.fragments.GamepadMapperFragment;
 import net.kdt.pojavlaunch.customcontrols.keyboard.LwjglCharSender;
 import net.kdt.pojavlaunch.customcontrols.keyboard.TouchCharInput;
 import net.kdt.pojavlaunch.customcontrols.mouse.GyroControl;
@@ -281,7 +285,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
 
             // Menu
-            final int[] menuIcons = {R.drawable.brilliant_icon_close, R.drawable.brilliant_icon_script_text, R.drawable.brilliant_icon_keyboard, R.drawable.brilliant_icon_sliders, R.drawable.brilliant_icon_gamepad};
+            final int[] menuIcons = {R.drawable.brilliant_icon_close, R.drawable.brilliant_icon_script_text, R.drawable.brilliant_icon_keyboard, R.drawable.brilliant_icon_sliders, R.drawable.brilliant_icon_grid, R.drawable.brilliant_icon_gamepad};
             gameActionArrayAdapter = new ArrayAdapter<String>(this,
                     R.layout.brilliant_menu_item, getResources().getStringArray(R.array.menu_ingame)) {
                 @NonNull
@@ -301,6 +305,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     case 2: dialogSendCustomKey(); break;
                     case 3: openQuickSettings(); break;
                     case 4: openCustomControls(); break;
+                    case 5: openGamepadMapper(); break;
                 }
                 drawerLayout.closeDrawers();
             };
@@ -567,13 +572,27 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     boolean isInEditor;
     private boolean mRestorePending;
     private ControlEditorBar mEditorBar;
+    private final ActivityResultLauncher<String[]> mTouchKeymapImport = registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+        if (uri != null && mEditorBar != null && isInEditor) mEditorBar.importKeymap(uri);
+    });
     private void openCustomControls() {
         if (isInEditor) return;
         mControlLayout.setModifiable(true);
         mDrawerPullButton.setVisibility(View.GONE);
-        mEditorBar = new ControlEditorBar(this, mControlLayout, this);
+        mEditorBar = new ControlEditorBar(this, mControlLayout, this, mTouchKeymapImport);
         mControlLayout.addView(mEditorBar, mEditorBar.placement());
         isInEditor = true;
+    }
+
+    private void openGamepadMapper() {
+        if (gamepadMapper() != null) return;
+        getSupportFragmentManager().beginTransaction()
+                .add(android.R.id.content, GamepadMapperFragment.class, null, GamepadMapperFragment.TAG)
+                .commit();
+    }
+
+    private Fragment gamepadMapper() {
+        return getSupportFragmentManager().findFragmentByTag(GamepadMapperFragment.TAG);
     }
 
     private void openLogOutput() {
@@ -631,6 +650,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     public boolean dispatchKeyEvent(KeyEvent event) {
         restoreIfPending();
         if(event.getKeyCode() == KeyEvent.KEYCODE_BACK && closeTopLayer(event.getAction() == KeyEvent.ACTION_UP)) return true;
+        if(gamepadMapper() != null) return super.dispatchKeyEvent(event);
         if(isInEditor) {
             if(event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
                 if(event.getAction() == KeyEvent.ACTION_DOWN && mEditorBar != null) mEditorBar.requestCancel();
@@ -797,6 +817,14 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     }
 
     private boolean closeTopLayer(boolean close) {
+        Fragment mapper = gamepadMapper();
+        if (mapper != null) {
+            if (close) {
+                getSupportFragmentManager().beginTransaction().remove(mapper).commit();
+                minecraftGLView.reloadGamepadMaps();
+            }
+            return true;
+        }
         if (drawerLayout != null && navDrawer != null && drawerLayout.isDrawerOpen(navDrawer)) {
             if (close) drawerLayout.closeDrawers();
             return true;

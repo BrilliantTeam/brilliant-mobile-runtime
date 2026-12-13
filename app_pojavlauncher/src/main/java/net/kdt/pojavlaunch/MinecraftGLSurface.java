@@ -52,7 +52,6 @@ import org.lwjgl.glfw.CallbackBridge;
 
 import fr.spse.gamepad_remapper.GamepadHandler;
 import fr.spse.gamepad_remapper.RemapperManager;
-import fr.spse.gamepad_remapper.RemapperView;
 
 /**
  * Class dealing with showing minecraft surface and taking inputs to dispatch them to minecraft
@@ -60,22 +59,7 @@ import fr.spse.gamepad_remapper.RemapperView;
 public class MinecraftGLSurface extends View implements GrabListener, DirectGamepadEnableHandler {
     /* Gamepad object for gamepad inputs, instantiated on need */
     private GamepadHandler mGamepadHandler;
-    /* The RemapperView.Builder object allows you to set which buttons to remap */
-    private final RemapperManager mInputManager = new RemapperManager(getContext(), new RemapperView.Builder(null)
-            .remapA(true)
-            .remapB(true)
-            .remapX(true)
-            .remapY(true)
-
-            .remapLeftJoystick(true)
-            .remapRightJoystick(true)
-            .remapStart(true)
-            .remapSelect(true)
-            .remapLeftShoulder(true)
-            .remapRightShoulder(true)
-            .remapLeftTrigger(true)
-            .remapRightTrigger(true)
-            .remapDpad(true));
+    private RemapperManager mInputManager = new RemapperManager(getContext(), Gamepad.remapperBuilder());
 
     /* Sensitivity, adjusted according to screen size */
     private final double mSensitivityFactor = (1.4 * (1080f/ Tools.getDisplayMetrics((Activity) getContext()).heightPixels));
@@ -574,6 +558,11 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
             mCurrentTouchProcessor = desiredProcessor;
             mLastGrabState = isGrabbing;
         }
+    }
+
+    public void reloadGamepadMaps() {
+        mInputManager = new RemapperManager(getContext(), Gamepad.remapperBuilder());
+        if(mGamepadHandler instanceof Gamepad) ((Gamepad) mGamepadHandler).reloadGamepadMaps();
     }
 
     @Override
