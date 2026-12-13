@@ -39,7 +39,7 @@ public class LeftClickGesture extends ValidatorGesture {
         boolean fingerStill = LeftClickGesture.isFingerStill(mGestureStartX, mGestureStartY, mGestureEndX, mGestureEndY, FINGER_STILL_THRESHOLD);
         // If the finger is still, fire the gesture.
         if(fingerStill) {
-            int target = CallbackBridge.nativeTouchTarget();
+            int target = CallbackBridge.touchTarget();
             if(target >= 0 && (target & TARGET_USABLE) == 0 && (target & TARGET_ENTITY) != 0) {
                 sendMouseButton(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_RIGHT, true);
                 sendMouseButton(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_RIGHT, false);

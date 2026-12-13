@@ -6,6 +6,8 @@ import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 
 import android.content.*;
 import android.util.DisplayMetrics;
+import android.os.Handler;
+import android.os.HandlerThread;
 import android.util.Log;
 import android.view.Choreographer;
 import android.view.KeyEvent;
@@ -21,10 +23,85 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.util.ArrayList;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
 
 import dalvik.annotation.optimization.CriticalNative;
 
 public class CallbackBridge {
+    private static final class SdlInput {
+        static final Handler HANDLER;
+        static {
+            HandlerThread thread = new HandlerThread("SDLInput");
+            thread.start();
+            HANDLER = new Handler(thread.getLooper());
+        }
+    }
+
+    private static final class Move implements Runnable {
+        final boolean relative;
+        float x, y;
+
+        Move(boolean relative, float x, float y) {
+            this.relative = relative;
+            this.x = x;
+            this.y = y;
+        }
+
+        @Override
+        public void run() {
+            float sendX, sendY;
+            synchronized (Move.class) {
+                if (sMove == this) sMove = null;
+                sendX = x;
+                sendY = y;
+            }
+            SDLActivity.onNativeMouse(0, MotionEvent.ACTION_MOVE, sendX, sendY, relative);
+        }
+    }
+
+    private static Move sMove;
+
+    private static void sdlMove(float x, float y, boolean relative) {
+        synchronized (Move.class) {
+            Move move = sMove;
+            if (move != null && move.relative == relative) {
+                if (relative) {
+                    move.x += x;
+                    move.y += y;
+                } else {
+                    move.x = x;
+                    move.y = y;
+                }
+                return;
+            }
+            sMove = new Move(relative, x, y);
+            SdlInput.HANDLER.post(sMove);
+        }
+    }
+
+    private static void sdl(Runnable task) {
+        synchronized (Move.class) {
+            sMove = null;
+            SdlInput.HANDLER.post(task);
+        }
+    }
+
+    public static int touchTarget() {
+        FutureTask<Integer> task = new FutureTask<>(CallbackBridge::nativeTouchTarget);
+        sdl(task);
+        try {
+            return task.get(100, TimeUnit.MILLISECONDS);
+        } catch (Exception e) {
+            task.cancel(false);
+            return -1;
+        }
+    }
+
+    public static void setWindowAttrib(int attrib, int value) {
+        sdl(() -> nativeSetWindowAttrib(attrib, value));
+    }
+
     public static final Choreographer sChoreographer = Choreographer.getInstance();
     private static boolean isGrabbing = false;
     private static final ArrayList<GrabListener> grabListeners = new ArrayList<>();
@@ -69,9 +146,9 @@ public class CallbackBridge {
         // HOVER_MOVE and MOVE are equivalent in SDL
         if (!MinecraftGLSurface.sdlEnabled) return;
         if (!isGrabbing)
-            SDLActivity.onNativeMouse(0, MotionEvent.ACTION_MOVE, x, y, false);
+            sdlMove(x, y, false);
         else if (dx != 0 || dy != 0)
-            SDLActivity.onNativeMouse(0, MotionEvent.ACTION_MOVE, dx, dy, true);
+            sdlMove(dx, dy, true);
     }
 
     /**
@@ -96,10 +173,14 @@ public class CallbackBridge {
             nativeSendChar(keychar);
         }
         if (!MinecraftGLSurface.sdlEnabled) return;
+        int androidKey = EfficientAndroidLWJGLKeycode.getAndroidKeycode(keycode);
         if(isDown){
-            SDLActivity.onNativeKeyDown(EfficientAndroidLWJGLKeycode.getAndroidKeycode(keycode));
-            if (keychar != 0 && !Character.isISOControl(keychar)) SDLActivity.commitText(String.valueOf(keychar));
-        } else SDLActivity.onNativeKeyUp(EfficientAndroidLWJGLKeycode.getAndroidKeycode(keycode));
+            String text = keychar != 0 && !Character.isISOControl(keychar) ? String.valueOf(keychar) : null;
+            sdl(() -> {
+                SDLActivity.onNativeKeyDown(androidKey);
+                if (text != null) SDLActivity.commitText(text);
+            });
+        } else sdl(() -> SDLActivity.onNativeKeyUp(androidKey));
         // If not in GUI and pressed a hotbar key, update HotbarView's last index for gesture
         // detection. This is still faulty but should be less so.
         if (isGrabbing()){
@@ -178,7 +259,10 @@ public class CallbackBridge {
                 sMouseButtonState &= ~aKey;
             }
             boolean grabbed = isGrabbing;
-            SDLActivity.onNativeMouse(sMouseButtonState, isDown ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_UP, grabbed ? 0 : mouseX, grabbed ? 0 : mouseY, grabbed);
+            int state = sMouseButtonState;
+            float x = grabbed ? 0 : mouseX;
+            float y = grabbed ? 0 : mouseY;
+            sdl(() -> SDLActivity.onNativeMouse(state, isDown ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_UP, x, y, grabbed));
         }
     }
 
@@ -190,7 +274,7 @@ public class CallbackBridge {
     public static void sendScroll(float xoffset, float yoffset) {
         nativeSendScroll(xoffset, yoffset);
         if (!MinecraftGLSurface.sdlEnabled) return;
-        SDLActivity.onNativeMouse(0, MotionEvent.ACTION_SCROLL, xoffset, yoffset, false);
+        sdl(() -> SDLActivity.onNativeMouse(0, MotionEvent.ACTION_SCROLL, xoffset, yoffset, false));
     }
 
     public static void sendUpdateWindowSize(int w, int h) {

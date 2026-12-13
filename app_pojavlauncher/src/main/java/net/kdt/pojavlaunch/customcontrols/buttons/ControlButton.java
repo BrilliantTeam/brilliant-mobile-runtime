@@ -49,7 +49,7 @@ public class ControlButton extends TextView implements ControlInterface {
     private final Runnable mShieldPoll = new Runnable() {
         @Override
         public void run() {
-            int target = CallbackBridge.isGrabbing() ? CallbackBridge.nativeTouchTarget() : -1;
+            int target = CallbackBridge.isGrabbing() ? CallbackBridge.touchTarget() : -1;
             boolean held = target >= 0 && (target & 4) != 0;
             ControlLayout parent = getControlLayoutParent();
             if (held != mShieldHeld && parent != null && !parent.getModifiable()) {

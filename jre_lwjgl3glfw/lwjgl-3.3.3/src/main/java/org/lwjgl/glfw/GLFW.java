@@ -544,6 +544,8 @@ public class GLFW
     private static ArrayMap<Long, GLFWWindowProperties> mGLFWWindowMap;
     public static boolean mGLFWIsInputReady;
     private static boolean mGLFWInputPumping;
+    private static volatile boolean mGLFWHidden;
+    private static boolean mGLFWIconifiedSent;
     private static boolean mGLFWWindowVisibleOnCreation = true;
     public static final ByteBuffer keyDownBuffer = ByteBuffer.allocateDirect(317);
     public static final ByteBuffer mouseDownBuffer = ByteBuffer.allocateDirect(8);
@@ -977,6 +979,7 @@ public class GLFW
 
     public static void glfwSetWindowAttrib(@NativeType("GLFWwindow *") long window, int attrib, int value) {
         internalGetWindow(window).windowAttribs.put(attrib, value);
+        if (attrib == GLFW_VISIBLE) mGLFWHidden = value == 0;
     }
 
     public static void glfwSetWindowUserPointer(@NativeType("GLFWwindow *") long window, @NativeType("void *") long pointer) {
@@ -1287,6 +1290,14 @@ public class GLFW
         callV(Functions.StartPumping);
         for (Long ptr : mGLFWWindowMap.keySet()) callJV(ptr, Functions.PumpEvents);
         callV(Functions.StopPumping);
+        boolean hidden = mGLFWHidden;
+        if (hidden != mGLFWIconifiedSent) {
+            mGLFWIconifiedSent = hidden;
+            for (Long ptr : mGLFWWindowMap.keySet()) {
+                internalGetWindow(ptr).windowAttribs.put(GLFW_ICONIFIED, hidden ? 1 : 0);
+                if (mGLFWWindowIconifyCallback != null) mGLFWWindowIconifyCallback.invoke(ptr, hidden);
+            }
+        }
         mGLFWInputPumping = false;
     }
     @SuppressWarnings("unused") // Used by pojavexec

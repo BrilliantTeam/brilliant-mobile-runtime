@@ -500,7 +500,10 @@ JNIEXPORT void JNICALL Java_org_lwjgl_glfw_GLFW_nglfwSetShowingWindow(__attribut
     pojav_environ->showingWindow = (jlong) window;
 }
 
+static void push_sdl_restored(void);
+
 JNIEXPORT void JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeSetWindowAttrib(__attribute__((unused)) JNIEnv* env, __attribute__((unused)) jclass clazz, jint attrib, jint value) {
+    if (attrib == 0x20004 && value) push_sdl_restored();
     // Check for stack queue no longer necessary here as the JVM crash's origin is resolved
     if (!pojav_environ->showingWindow) {
         // If the window is not shown, there is nothing to do yet.
@@ -845,6 +848,18 @@ static inline void initSubsystem(void) {
     void* handle = dlopen("libSDL3.so", RTLD_NOW);
     SDL_Init_Func SDL_Init = (SDL_Init_Func)dlsym(handle, "SDL_Init");
     SDL_Init(SDL_INIT_GAMEPAD | SDL_INIT_JOYSTICK | SDL_INIT_EVENTS);
+}
+static void push_sdl_restored(void) {
+    void* handle = dlopen("libSDL3.so", RTLD_NOLOAD | RTLD_NOW);
+    if (!handle) return;
+    SDL_InitFlags (*was_init)(SDL_InitFlags) = dlsym(handle, "SDL_WasInit");
+    bool (*push_event)(SDL_Event*) = dlsym(handle, "SDL_PushEvent");
+    if (was_init && push_event && was_init(SDL_INIT_VIDEO)) {
+        SDL_Event event = {0};
+        event.type = SDL_EVENT_WINDOW_RESTORED;
+        push_event(&event);
+    }
+    dlclose(handle);
 }
 JNIEXPORT void JNICALL
 Java_net_kdt_pojavlaunch_Tools_00024SDL_initializeControllerSubsystems(JNIEnv *env, jclass clazz){

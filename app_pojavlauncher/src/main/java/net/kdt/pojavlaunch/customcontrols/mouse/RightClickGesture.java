@@ -50,7 +50,7 @@ public class RightClickGesture extends ValidatorGesture {
         if(!mGestureValid || isSwitching) return;
         boolean fingerStill = LeftClickGesture.isFingerStill(mGestureStartX, mGestureStartY, mGestureEndX, mGestureEndY, LeftClickGesture.FINGER_STILL_THRESHOLD);
         if(!fingerStill) return;
-        int target = CallbackBridge.nativeTouchTarget();
+        int target = CallbackBridge.touchTarget();
         int button = target >= 0 && (target & LeftClickGesture.TARGET_ENTITY) != 0 ? LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT : LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_RIGHT;
         CallbackBridge.sendMouseButton(button, true);
         CallbackBridge.sendMouseButton(button, false);
