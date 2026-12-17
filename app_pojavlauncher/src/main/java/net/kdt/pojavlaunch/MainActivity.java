@@ -252,7 +252,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             net.kdt.pojavlaunch.utils.FileUtils.ensureParentDirectory(latestLogFile);
             if(!latestLogFile.exists() && !latestLogFile.createNewFile())
                 throw new IOException("Failed to create a new log file");
-            Logger.begin(latestLogFile.getAbsolutePath());
+            Logger.start(latestLogFile.getAbsolutePath());
             // FIXME: is it safe for multi thread?
             GLOBAL_CLIPBOARD = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
             touchCharInput.setCharacterSender(new LwjglCharSender());

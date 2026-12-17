@@ -66,7 +66,7 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
             File latestLogFile = new File(Tools.DIR_GAME_HOME, "latestlog.txt");
             if (!latestLogFile.exists() && !latestLogFile.createNewFile())
                 throw new IOException("Failed to create a new log file");
-            Logger.begin(latestLogFile.getAbsolutePath());
+            Logger.start(latestLogFile.getAbsolutePath());
         }catch (IOException e) {
             Tools.showError(this, e, true);
         }
@@ -371,7 +371,7 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
         AWTInputBridge.sendKey(' ', AWTInputEvent.VK_CONTROL, 0);
     }
 
-    public int getJavaVersion(File modFile) {
+    public static int getJavaVersion(File modFile) {
         try (ZipFile zipFile = new ZipFile(modFile)){
             ZipEntry manifest = zipFile.getEntry("META-INF/MANIFEST.MF");
             if(manifest == null) return -1;

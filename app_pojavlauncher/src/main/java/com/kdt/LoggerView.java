@@ -24,6 +24,7 @@ public class LoggerView extends ConstraintLayout {
     private ToggleButton mLogToggle;
     private DefocusableScrollView mScrollView;
     private TextView mLogTextView;
+    private boolean mAutoscroll = true;
 
 
     public LoggerView(@NonNull Context context) {
@@ -60,7 +61,9 @@ public class LoggerView extends ConstraintLayout {
                 (compoundButton, isChecked) -> {
                     mLogTextView.setVisibility(isChecked ? VISIBLE : GONE);
                     if(isChecked) {
+                        mLogTextView.setText(Logger.recent());
                         Logger.addLogListener(mLogListener);
+                        followLog();
                     }else{
                         mLogTextView.setText("");
                         Logger.removeLogListener(mLogListener);
@@ -74,14 +77,13 @@ public class LoggerView extends ConstraintLayout {
 
         // Set the scroll view
         mScrollView = findViewById(R.id.content_log_scroll);
-        mScrollView.setKeepFocusing(true);
 
         //Set up the autoscroll switch
         ToggleButton autoscrollToggle = findViewById(R.id.content_log_toggle_autoscroll);
         autoscrollToggle.setOnCheckedChangeListener(
                 (compoundButton, isChecked) -> {
-                    if(isChecked) mScrollView.fullScroll(View.FOCUS_DOWN);
-                    mScrollView.setKeepFocusing(isChecked);
+                    mAutoscroll = isChecked;
+                    followLog();
                 }
         );
         autoscrollToggle.setChecked(true);
@@ -91,10 +93,16 @@ public class LoggerView extends ConstraintLayout {
             if(mLogTextView.getVisibility() != VISIBLE) return;
             post(() -> {
                 mLogTextView.append(text + '\n');
-                if(mScrollView.isKeepFocusing()) mScrollView.fullScroll(View.FOCUS_DOWN);
+                followLog();
             });
 
         };
+    }
+
+    private void followLog() {
+        post(() -> {
+            if(mAutoscroll) mScrollView.scrollTo(0, mLogTextView.getHeight());
+        });
     }
 
 }

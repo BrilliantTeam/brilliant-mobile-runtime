@@ -19,7 +19,6 @@ import android.system.*;
 import android.util.*;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.oracle.dalvik.*;
 import java.io.*;
@@ -175,7 +174,7 @@ public class JREUtils {
         LD_LIBRARY_PATH = ldLibraryPath.toString();
     }
 
-    public static void setJavaEnvironment(Activity activity, String jreHome) throws Throwable {
+    public static void setJavaEnvironment(Context context, String jreHome) throws Throwable {
         Map<String, String> envMap = new ArrayMap<>();
         envMap.put("POJAV_NATIVEDIR", NATIVE_LIB_DIR);
         envMap.put("JAVA_HOME", jreHome);
@@ -294,7 +293,7 @@ public class JREUtils {
             envMap.put("POJAV_LOAD_TURNIP", "1");
         }
 
-        envMap.put("DALVIK_APPLICATION", Tools.jObjectToString(activity.getApplication()));
+        envMap.put("DALVIK_APPLICATION", Tools.jObjectToString(context.getApplicationContext()));
         envMap.put("DALVIK_JAVAVM", String.valueOf(Tools.getJavaVMPointer()));
 
         readCustomEnv(envMap); // Must be last so it overrides anything the user sets for obvious reasons.
@@ -330,12 +329,12 @@ public class JREUtils {
             reader.close();
         }
     }
-    public static void launchJavaVM(final AppCompatActivity activity, final Runtime runtime, File gameDirectory, final List<String> JVMArgs, final String userArgsString) throws Throwable {
+    public static void launchJavaVM(final Context context, final Runtime runtime, File gameDirectory, final List<String> JVMArgs, final String userArgsString) throws Throwable {
         String runtimeHome = MultiRTUtils.getRuntimeHome(runtime.name).getAbsolutePath();
 
         JREUtils.relocateLibPath(runtime, runtimeHome);
 
-        setJavaEnvironment(activity, runtimeHome);
+        setJavaEnvironment(context, runtimeHome);
         final String graphicsLib = loadGraphicsLibrary();
 
         // Has to run after SDL env vars are set
@@ -351,7 +350,7 @@ public class JREUtils {
             Log.wtf("RENDER_LIBRARY", "Failed to load set SDL env vars");
         }
 
-        List<String> userArgs = getJavaArgs(activity, runtimeHome, userArgsString);
+        List<String> userArgs = getJavaArgs(context, runtimeHome, userArgsString);
 
         //Remove arguments that can interfere with the good working of the launcher
         purgeArg(userArgs,"-Xms");
@@ -405,11 +404,11 @@ public class JREUtils {
         }
 
         userArgs.addAll(JVMArgs);
-        net.kdt.pojavlaunch.BrilliantToast.show(activity, activity.getString(R.string.autoram_info_msg, LauncherPreferences.PREF_RAM_ALLOCATION));
+        if (context instanceof Activity) net.kdt.pojavlaunch.BrilliantToast.show(context, context.getString(R.string.autoram_info_msg, LauncherPreferences.PREF_RAM_ALLOCATION));
         System.out.println(JVMArgs);
 
         initJavaRuntime(runtimeHome);
-        JREUtils.setupExitMethod(activity.getApplication());
+        JREUtils.setupExitMethod(context.getApplicationContext());
         JREUtils.initializeHooks();
         chdir(gameDirectory == null ? Tools.DIR_GAME_NEW : gameDirectory.getAbsolutePath());
         userArgs.add(0,"java"); //argv[0] is the program name according to C standard.

@@ -16,7 +16,21 @@ dependencies {
     implementation "org.jspecify:jspecify:1.0.0" // lwjgl3.3.3 has jsr305 included as a jar
 }
 
+def componentsDir = file("${project(':app_pojavlauncher').layout.projectDirectory}/src/main/assets/components/lwjgl3/${lwjglVersion}")
+
+tasks.register("vulkanJar", Jar) {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    archiveFileName = "lwjgl-vulkan.jar"
+    destinationDirectory = componentsDir
+    manifest { attributes 'Multi-Release': 'true' }
+    from(sourceSets.main.output) { include 'org/lwjgl/vulkan/**' }
+    from({ zipTree(configurations.lwjglModules.find { it.name == "lwjgl-vulkan.jar" }) }) { exclude 'org/lwjgl/vulkan/KHRSurface.class' }
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
 jar {
+    dependsOn vulkanJar
     // Modules to copy over to the components directory instead of patching and merging
     String[] excludedModules = [
             "lwjgl-lwjglx.jar",
@@ -37,14 +51,14 @@ jar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     archiveBaseName.set("lwjgl-${lwjglVersion}-merged-modules")
 //    destinationDirectory.set(project(":jre_lwjgl3glfw").layout.buildDirectory.dir("libs/lwjgl-${lwjglVersion}"))
-    destinationDirectory = file("${project(':app_pojavlauncher').layout.projectDirectory}/src/main/assets/components/lwjgl3/${lwjglVersion}")
+    destinationDirectory = componentsDir
 
     from {
         // Ensure that the core lwjgl jar is processed first so duplicates in META-INF from other classes
         // are ignored. This avoids InvalidModuleDescriptorException due to say, using the module-info.class
         // from lwjgl-jemalloc.
         def includedModules = configurations.lwjglModules.findAll { dep ->
-            !excludedModules.any { it == dep.name }
+            dep.name != "lwjgl-vulkan.jar" && !excludedModules.any { it == dep.name }
         }
         def coreJar = includedModules.find { it.name == "lwjgl.jar" }
         def jarList = [coreJar] + (includedModules - coreJar)
@@ -70,7 +84,7 @@ jar {
             from excludedModulesFileList
             into archiveFile.get().asFile.parentFile
         }
-        writeVersionFile([jarFile] as File[] + excludedModulesFileList + [project(':app_pojavlauncher').file("libs/lwjgl-${lwjglVersion}-natives-release.aar")], versionFile)
+        writeVersionFile([jarFile, new File(componentsDir, "lwjgl-vulkan.jar")] as File[] + excludedModulesFileList + [project(':app_pojavlauncher').file("libs/lwjgl-${lwjglVersion}-natives-release.aar")], versionFile)
     }
     // Adds the jank to outputs
     inputs.file(project(':app_pojavlauncher').file("libs/lwjgl-${lwjglVersion}-natives-release.aar"))
@@ -82,6 +96,7 @@ jar {
 //        println "  ${file}"
 //    }
     exclude 'net/java/openjdk/cacio/ctc/**'
+    exclude 'org/lwjgl/vulkan/**'
 }
 
 java {

@@ -694,7 +694,7 @@ public final class Tools {
         }
     }
 
-    public static void getCacioJavaArgs(List<String> javaArgList, boolean isJava8, Activity activity) {
+    public static void getCacioJavaArgs(List<String> javaArgList, boolean isJava8, Context context) {
         // Caciocavallo config AWT-enabled version
         javaArgList.add("-Djava.awt.headless=false");
         javaArgList.add("-Dcacio.managed.screensize=" + AWTCanvasView.AWT_CANVAS_WIDTH + "x" + AWTCanvasView.AWT_CANVAS_HEIGHT);
@@ -709,7 +709,7 @@ public final class Tools {
             File[] caciocavallo17Jars = caciocavavallo17Dir.listFiles((f, s) ->s.contains("cacio-tta"));
             if(caciocavallo17Jars == null || caciocavallo17Jars.length < 1) {
             // We wanna avoid the launch being interrupted so we extract again if it isn't found
-                AsyncAssetManager.unpackComponents(activity);
+                AsyncAssetManager.unpackComponents(context);
                 caciocavallo17Jars = caciocavavallo17Dir.listFiles((f, s) ->s.contains("cacio-tta"));
                 if(caciocavallo17Jars == null || caciocavallo17Jars.length < 1)
                     throw new RuntimeException("Failed to extract required assets!");

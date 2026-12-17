@@ -103,6 +103,9 @@ public final class KeymapFiles {
             });
             list.addView(item);
         }
+        list.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        popup.setWidth(list.getMeasuredWidth());
+        popup.setHeight(list.getMeasuredHeight());
         popup.showAsDropDown(anchor);
         return popup;
     }

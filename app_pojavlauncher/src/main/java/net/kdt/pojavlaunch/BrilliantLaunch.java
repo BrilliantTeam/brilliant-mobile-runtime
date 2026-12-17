@@ -1,9 +1,14 @@
 package net.kdt.pojavlaunch;
 
 import android.app.Activity;
+import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
+import android.content.ServiceConnection;
+import android.os.IBinder;
 
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
+import net.kdt.pojavlaunch.services.InstallerService;
 import net.kdt.pojavlaunch.tasks.AsyncAssetManager;
 import net.kdt.pojavlaunch.tasks.AsyncMinecraftDownloader;
 import net.kdt.pojavlaunch.tasks.MinecraftDownloader;
@@ -90,16 +95,42 @@ public final class BrilliantLaunch {
                 brilliantProfile();
                 LauncherProfiles.write();
                 if (!NewJREUtil.installNewJreIfNeeded(activity, readVersion(versionId))) throw new IllegalStateException("Java runtime install failed");
-                Intent intent = new Intent(activity, JavaGUILauncherActivity.class)
-                        .putExtra("javaArgs", javaArgs)
-                        .putExtra("openLogOutput", true)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                activity.runOnUiThread(() -> activity.startActivity(intent));
+                bindInstaller(activity.getApplicationContext(), javaArgs);
                 callback.onStarted();
             } catch (Throwable e) {
                 callback.onFailed(e);
             }
         }, "BrilliantInstaller").start();
+    }
+
+    private static void bindInstaller(Context context, String javaArgs) {
+        ServiceConnection connection = new ServiceConnection() {
+            private boolean mBound = true;
+
+            private void release() {
+                if (!mBound) return;
+                mBound = false;
+                context.unbindService(this);
+            }
+
+            @Override
+            public void onServiceConnected(ComponentName name, IBinder service) {}
+
+            @Override
+            public void onServiceDisconnected(ComponentName name) {
+                release();
+            }
+
+            @Override
+            public void onBindingDied(ComponentName name) {
+                release();
+            }
+        };
+        Intent intent = new Intent(context, InstallerService.class).putExtra(InstallerService.EXTRA_ARGS, javaArgs);
+        if (!context.bindService(intent, connection, Context.BIND_AUTO_CREATE | Context.BIND_IMPORTANT)) {
+            context.unbindService(connection);
+            throw new IllegalStateException("Installer service unavailable");
+        }
     }
 
     private static MinecraftProfile brilliantProfile() {
